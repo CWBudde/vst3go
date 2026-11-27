@@ -536,9 +536,11 @@ parameters, programs, original editor references and audio comparisons in
   - [x] Compare Valueable and Valueable Stereo against five released
         DLLs. Match all 772 renders on the channels written by the originals.
   - [x] Verify explicit Mono selection and fresh REAPER reopen for both classes.
-  - [ ] Verify original editors and remaining hosts. The port uses
-        eight separately supplied, hash-checked response tables subject
-        to the author's noncommercial-use terms.
+  - [x] Capture both editor layouts across all five releases. Verify
+        the linked editor's same-value write to explicit Mono and the
+        exact eight external response-table mappings per DLL.
+  - [ ] Finish Phase 7.8 artwork and editor parity and verify
+        remaining hosts within the author's noncommercial terms.
 
 #### Filters and crossovers
 
@@ -1214,10 +1216,12 @@ parameters, programs, original editor references and audio comparisons in
         match 216 settled windows within 2.608e-7. Verify both reported
         delays and edited programs in four sample-exact dry REAPER
         reopens, 94 SDK checks, and bounded external engine settings.
+  - [x] Capture 46 published editor states in both layouts. Verify
+        the original dial, stage linking, encoding and open-time writes.
   - [ ] Resolve the 2010 mid/side and manual short-window differences,
         live transitions, original double audio and in-place behavior,
-        and the full ±12,000-cent range. Verify the retained no-space
-        builds, original editors and other physical host platforms.
+        and the full ±12,000-cent range. Verify retained no-space
+        builds, Phase 7.8 editors and other physical host platforms.
 - [ ] [StkPitchShift](../vst3go-plugins/plugins/pitch/stkpitchshift/testdata/reference/CAPTURE.md)
   - [x] Match 194 stereo captures from the published and retained Win32
         builds within 1.193e-7. Verify the unreported 512-sample unity delay,
@@ -1597,9 +1601,10 @@ parameters, programs, original editor references and audio comparisons in
   - [ ] Compare a wrapped reference plugin against the original wrappers
         under Wine and in REAPER.
 - [ ] [VST interfaced ASIO-Host](../vst3go-plugins/plugins/hosting/vst-interfaced-asio-host/PORT.md)
-  - [x] Identify five distributed editions. Verify the published Wine
-        editor, 45 latency cases and a software stereo exchange with
-        zero callback allocations.
+  - [x] Identify five distributed editions. Capture both released
+        editor layouts and verify driver selection, the checkbox and
+        reopening with the retained dummy driver. Verify 45 latency
+        cases and software stereo exchange with zero allocations.
   - [ ] Establish a working native Windows driver and physical loopback
         before registering a VST3 class. One retained driver rejects
         buffer creation. The other starts in Wine without delivering
@@ -2874,9 +2879,13 @@ original client sizes from the
   - [ ] Support native signed Pad state and measure full project recall.
         Resolve the 2010 editor-open failure and retained audio parity.
         Port the matching authorized forms within the release terms.
-- [ ] [Valuable EQ](../vst3go-plugins/plugins/eq/valuable-eq/README.md): port the
-      359 × 395 mono (`VT63`) and 489 × 382 stereo (`VTST`) editors. Needs
-      the sampled data and its licensing from 7.7.
+- [ ] [Valuable EQ](../vst3go-plugins/plugins/eq/valuable-eq/testdata/reference/EDITORS.md)
+  - [x] Capture 137 states across all five originals. Verify the 359 × 395
+        linked and 489 × 382 stereo forms, four matching strips, native
+        dial behavior and the linked editor's same-value Mono write.
+  - [ ] Confirm reuse permission for all four strips within the
+        original noncommercial terms. Port both editors with the
+        verified external response tables and routing behavior.
 
 **Filter (3)**
 
@@ -2992,9 +3001,14 @@ original client sizes from the
 
 **Pitch (1)**
 
-- [ ] [Split Harmonizer](../vst3go-plugins/plugins/pitch/split-harmonizer/README.md):
-      port the 325 × 267 and 414 × 267 editors. Needs its data and the
-      `soundtouch141` build decision from 7.7.
+- [ ] [Split Harmonizer](../vst3go-plugins/plugins/pitch/split-harmonizer/testdata/reference/EDITORS.md)
+  - [x] Capture 46 states from the 325 × 267 and 414 × 267 editions.
+        Verify the licensed dial atlas, paired controls, retained
+        load faults and the 2010 editor's open-time parameter writes.
+  - [ ] Reconcile the 2010 open-time clamps with saved factory aliases.
+        Port both layouts for the tagged Linux build. Provide compatible
+        realtime SoundTouch companions and VST3 registration before the
+        Windows and macOS editor ports.
 
 **Reverb (1)**
 
@@ -3077,9 +3091,13 @@ original client sizes from the
 - [ ] [Plugin Wrappers](../vst3go-plugins/plugins/hosting/plugin-wrappers/README.md):
       identify each generated DLL and its input plug-ins, then port the
       template views. Merger tools generate user-designed layouts.
-- [ ] [VST interfaced ASIO-Host](../vst3go-plugins/plugins/hosting/vst-interfaced-asio-host/README.md):
-      port the 332 × 236 ASIOVST editor. Check the driver-dependent controls
-      and generated wrappers separately.
+- [ ] [VST interfaced ASIO-Host](../vst3go-plugins/plugins/hosting/vst-interfaced-asio-host/testdata/reference/EDITORS.md)
+  - [x] Capture both layouts across all five originals. Compare the
+        identical 251 × 104 pair and identical 332 × 236 trio. Verify
+        dummy-driver selection, the memo, short-circuit and reopen.
+  - [ ] Implement the native ASIO transport and device state first.
+        Port both editors and verify the real driver panel,
+        short-circuit buffering and saved DAW session on Windows.
 
 **Misc and utility (1)**
 
