@@ -960,8 +960,9 @@ parameters, programs, original editor references and audio comparisons in
         the saturation function from [algo-dsp PR #57](https://github.com/CWBudde/algo-dsp/pull/57).
         Verify queued gain changes and both edited slots through the VST3 ABI,
         four reopened REAPER renders, and SDK validation.
-  - [ ] Verify the original editor, graphics redistribution permissions and
-        physical Windows and macOS hosts.
+  - [x] Capture the 269 × 120 original editor and measure its gauge gestures,
+        external automation and editor reopening.
+  - [ ] Finish Phase 7.8 editor parity and verify physical Windows and macOS hosts.
 - [ ] [Oversampled Tanh](../vst3go-plugins/plugins/distortion/oversampled-tanh/PORT.md)
   - [x] Compare 540 Win32 and Win64 traces across the published and retained
         classes. Verify 16 and zero samples of latency, transition resets on
@@ -994,9 +995,10 @@ parameters, programs, original editor references and audio comparisons in
         automation renders and reopen four REAPER projects. Use valid
         child depths where six original presets produced nonfinite audio.
   - [ ] Confirm the six nonfinite factory recalls in a native Win32 host.
-  - [ ] Verify the native editors, artwork permissions, and physical Windows
-        and macOS hosts. The 2003 Wine original emits an integer sentinel
-        at the start of dithered blocks. Compare this on native Win32.
+  - [x] Open both original editors and compare initial appearance, host
+        automation and editor reopening in the standalone Wine probe.
+  - [ ] Finish editor parity in Phase 7.8 and verify Windows and macOS hosts.
+        Compare the 2003 dithered-block integer sentinel on native Win32.
 - [ ] [Tubster](../vst3go-plugins/plugins/distortion/tubster/PORT.md)
   - [x] Verify the original editor-open capture path and the eight harmonic
         controls. Match 300 original float32 renders within 3.82e−6 and
@@ -1148,9 +1150,11 @@ parameters, programs, original editor references and audio comparisons in
         including unison, both octave endpoints and automation. Use an
         opt-in, version-checked external SoundTouch 1.4.1 engine. Verify
         SDK validation, REAPER state reopen and 40 native allocation probes.
+  - [x] Port the 2010 129 × 128 editor to X11 for the opted-in Linux amd64
+        build. Verify pointer edits and saved-project recall in native REAPER.
   - [ ] Resolve the 2009 mono unity and transition differences and obtain
-        a matching engine for the retained x64 binary. Verify the original
-        editor and host platforms beyond Linux amd64.
+        a matching engine for the retained x64 binary. Finish Phase 7.8 and
+        verify the host platforms beyond Linux amd64.
 - [ ] [Split Harmonizer](../vst3go-plugins/plugins/pitch/split-harmonizer/PORT.md)
   - [x] Identify and port separate nine-control 2009 and fifteen-control
         2010 classes for Linux amd64. Out of 288 release captures,
@@ -1200,10 +1204,12 @@ parameters, programs, original editor references and audio comparisons in
         classes within 9.32e-10. Match 12 timed Freeze and damp cases
         sample-exact. Verify eight Linux REAPER reopens, both SDK classes,
         and Windows x64 cross-build. Use algo-dsp PR #61.
-  - [ ] Resolve original x64 no-write and load failures, the native editor,
-        and physical Windows and macOS hosts. The port initializes resized
-        delay history and caps damping where the original emits non-finite
-        audio.
+  - [x] Port both published HWND editors and confirm that the 2008 ZIP
+        supplies its own original form, with stale dial presentation.
+  - [ ] Resolve original x64 no-write and load failures, finish editor
+        parity in Phase 7.8, and verify physical Windows and macOS hosts.
+        The port initializes resized delay history and caps damping where
+        the original emits non-finite audio.
 - [ ] [Plate Reverb](../vst3go-plugins/plugins/reverb/plate-reverb/PORT.md)
   - [x] Port all three modulation variants. Match 388 stereo captures
         from four originals within 2.84e-7, including automation,
@@ -1686,15 +1692,15 @@ linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATAL
 
 | Platform | Current custom editor coverage | Remaining platform work |
 | --- | --- | --- |
-| Linux X11 | Ather, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, EeeekU, Hard Knee Compressor, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Limiter, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
-| Windows HWND | Ather, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Lookahead Limiter, MoogVST, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, QR-Filter, Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
+| Linux X11 | Ather, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, EeeekU, Hard Knee Compressor, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
+| Windows HWND | Ather, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Freeverb, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Lookahead Limiter, MoogVST, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, QR-Filter, Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
 | macOS Cocoa | Barberpole Tuner, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, Hard Knee Compressor, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Limiter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
 
-Sixty-six catalog projects have at least one native VST3 editor.
-X11 covers 31, HWND covers 65, and Cocoa covers 25. The
+Sixty-eight catalog projects have at least one native VST3 editor.
+X11 covers 32, HWND covers 66, and Cocoa covers 25. The
 [original editor inventory](../vst3go-plugins/docs/research/original-editors.md)
 lists native platforms alongside the original evidence for all 137 projects.
-At least 58 projects have a custom editor flag or registration in the original
+At least 56 projects have a custom editor flag or registration in the original
 evidence and still await a first VST3 editor.
 
 Progress is tracked per project:
@@ -1731,10 +1737,11 @@ all three platforms. The product notes record the detailed differences.
         incomplete forms and unresolved permissions on the affected editions.
         Reproduce proprietary designs with the owner's permission and distribute
         original assets only where redistribution is authorized.
-- [ ] Confirm the classification of Toadstunnel and Hysteresis. The
-      Toadstunnel² split release has a custom editor; check its graphics and
-      the regular release separately. All six captured Hysteresis DLLs
-      (`RLAY`) clear the editor bit although a 422 × 331 form is retained.
+- [x] Confirm the classification of Toadstunnel and Hysteresis by opening
+      each original. Toadstunnel has a 335 × 89 form and Toadstunnel² has a
+      588 × 193 wrapper with the regular editor embedded. All six captured
+      Hysteresis DLLs (`RLAY`) reject the direct editor open and use the host
+      panel. Its retained 422 × 331 form has no matching released binary.
 
 #### 7.8.2 Native view support and drawing
 
@@ -1874,6 +1881,22 @@ Logger and VST Pascal Script.
 - [ ] Bring the editors first ported during 7.8 up to parity, using the
       criteria in 7.8.3. Add the missing X11 and Cocoa views where only
       the Windows editor exists.
+  - [ ] SoundTouch based Pitch Shifter editor parity.
+    - [x] Capture the three Win32 editors. Port the 129 × 128 published 2010
+          form to X11 on Linux amd64 with `soundtouch141`. Match every opaque
+          dial pixel across 15 captures. Verify input, same-value host writes,
+          state recall, 200% sizing and native Linux REAPER pointer edits.
+    - [ ] Match caption and randomized background raster. Resolve the 2009
+          DSP and retained editions and supply compatible engines and class
+          registration for Windows HWND and macOS Cocoa. Verify native DAWs.
+  - [ ] Freeverb editor parity.
+    - [x] Port the published 2009 and October 2008 ZIP 353 × 120 HWND forms
+          using the authorized original dial artwork. Match dials, captions
+          and toolbar buttons across all 38 comparisons. Verify preset
+          controls, About, state, scaling and synchronous reattachment.
+    - [ ] Match remaining preset border and arrow pixels and About geometry.
+          Resolve the retained Win32 GUI and Win64 load failures. Add X11
+          and Cocoa and verify matched HiDPI states and native DAW behavior.
   - [ ] MoogVST editor parity.
     - [x] Port the published 297 × 79 HWND form with three stock scrollbars.
           Match all 11 captures. Verify full-width thumb tracking, keyboard,
@@ -2447,8 +2470,8 @@ Logger and VST Pascal Script.
 #### 7.8.5 Projects awaiting their first editor
 
 These projects have original custom-editor evidence but no VST3 editor yet.
-Each item covers the first port to HWND, X11 and Cocoa. When work starts,
-split the item into per-platform steps and move it to 7.8.4. Sizes are the
+Each item covers the first port to HWND, X11 and Cocoa. Move the item to
+7.8.4 when its first platform editor lands. Sizes are the
 original client sizes from the
 [editor inventory](../vst3go-plugins/docs/research/original-editors.md).
 
@@ -2511,13 +2534,19 @@ original client sizes from the
       encrypted website archives remain open.
 - [ ] [Exciter](../vst3go-plugins/plugins/distortion/exciter/README.md): port the
       319 × 129 editor of the captured DLLs.
-- [ ] [Hysteresis](../vst3go-plugins/plugins/distortion/hysteresis/README.md):
-      confirm a release that opens the retained 422 × 331 form (see 7.8.1)
-      before porting it. Otherwise move the project to 7.8.6.
-- [ ] [OpAmp](../vst3go-plugins/plugins/distortion/opamp/README.md): port the
-      269 × 120 editor of the published original.
+- [ ] OpAmp editor parity.
+  - [x] Capture 13 states of the original 269 × 120 editor. Verify the gauge
+        drag, step and wheel input, stale automation visuals and reopening.
+  - [ ] Establish permission for the ITA wordmark and wave artwork. Port
+        the authorized view and verify scaling and recall in native DAWs.
 - [ ] [Scary](../vst3go-plugins/plugins/distortion/scary/README.md): port the
       300 × 200 editor of both Win32 releases.
+- [ ] Toadstunnel editor parity.
+  - [x] Capture default, automated and reopened states of the 335 × 89
+        2003 form and the 588 × 193 2008 splitter with the embedded editor.
+  - [ ] Establish permission for the original image and lettering. Capture
+        all splitter toolbar modes and Low/High interactions, port both
+        verified forms and check scaling and native DAW recall.
 - [ ] [Tubster](../vst3go-plugins/plugins/distortion/tubster/README.md): port the
       143 × 292 editor compiled into the published Harmonics.dll. The
       original applies parameter edits reliably only while it is open.
@@ -2577,17 +2606,15 @@ original client sizes from the
       port the 317 × 190 editor of the December 2009 Win32 release. The
       January 2011 Win64 edition keeps the host panel.
 
-**Pitch (3)**
+**Pitch (2)**
 
 - [ ] [Granular Pitch Shifter](../vst3go-plugins/plugins/pitch/granular-pitch-shifter/README.md):
       port the 277 × 93 editor of the January 2010 Win32 release (`Chor`).
-- [ ] [SoundTouch based Pitch Shifter](../vst3go-plugins/plugins/pitch/soundtouch-based-pitch-shifter/README.md):
-      port the 129 × 128 editor. Needs its data from 7.7.
 - [ ] [Split Harmonizer](../vst3go-plugins/plugins/pitch/split-harmonizer/README.md):
       port the 325 × 267 and 414 × 267 editors. Needs its data and the
       `soundtouch141` build decision from 7.7.
 
-**Reverb (5)**
+**Reverb (4)**
 
 - [ ] [ConvoFX](../vst3go-plugins/plugins/reverb/convofx/README.md): capture the
       released artwork and interactions and port the 242 × 128 editor. Needs
@@ -2598,9 +2625,6 @@ original client sizes from the
 - [ ] [Dynamic Convolution Plugin](../vst3go-plugins/plugins/reverb/dynamic-convolution-plugin/README.md):
       port the 524 × 366 editor of the January 2005 ITA installer DLL,
       including `.dyn` profile loading.
-- [ ] [Freeverb](../vst3go-plugins/plugins/reverb/freeverb/README.md): port the
-      353 × 120 editor of the 2009 releases and the retained GUI build. The
-      2007 and October 2008 releases keep the host panel.
 - [ ] [Plate Reverb](../vst3go-plugins/plugins/reverb/plate-reverb/README.md):
       port the 454 × 120 editor.
 
@@ -2674,6 +2698,8 @@ original client sizes from the
       through the DAW panel and preserve their edition-specific behavior.
   - [x] Confirm all four Audio2Midi Trigger binaries use the host panel.
         Verify the VST3 returns no plug-in view and exposes its parameters.
+  - [x] Confirm all six captured Hysteresis binaries use the host panel.
+        Verify that the Linux VST3 returns no view and exposes both gains.
   - [ ] Confirm the projects whose originals all use the host panel. The
         VST3 returns no plug-in view and exposes every parameter.
     - [ ] [ParametricEQ](../vst3go-plugins/plugins/eq/parametriceq/README.md)
