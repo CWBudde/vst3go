@@ -1111,6 +1111,8 @@ parameters, programs, original editor references and audio comparisons in
   - [x] Compare 630 renders across five audible retained editions.
         Verify tap timing, feedback polarity, filtering, the initial
         modulation-rate alias, queued edits, five REAPER reopens and SDK.
+  - [x] Verify all six originals use host controls and the Linux VST3
+        exposes all seven parameters without a custom editor.
   - [ ] Verify the published x64 no-write callback and native hosts.
 - [ ] [Party-Delay](../vst3go-plugins/plugins/delay/party-delay/PORT.md)
   - [x] Compare 186 renders across its four bands, nine filters and
@@ -2767,19 +2769,20 @@ original client sizes from the
         Verify the VST3 returns no plug-in view and exposes its parameters.
   - [x] Confirm all six captured Hysteresis binaries use the host panel.
         Verify that the Linux VST3 returns no view and exposes both gains.
-  - [ ] Confirm the projects whose originals all use the host panel. The
-        VST3 returns no plug-in view and exposes every parameter.
-    - [ ] [ParametricEQ](../vst3go-plugins/plugins/eq/parametriceq/README.md)
-    - [ ] [Linear Phase Frequency Crossover](../vst3go-plugins/plugins/filter/linear-phase-frequency-crossover/README.md)
-    - [ ] [Simple Linkwitz-Riley Crossover](../vst3go-plugins/plugins/filter/simple-linkwitz-riley-crossover/README.md)
-    - [ ] [SimpleFilter](../vst3go-plugins/plugins/filter/simplefilter/README.md)
-    - [ ] [Weighting Filter](../vst3go-plugins/plugins/filter/weighting-filter/README.md)
-    - [ ] [Analogue Mojo](../vst3go-plugins/plugins/distortion/analogue-mojo/README.md)
-    - [ ] [TanhWaveshaper](../vst3go-plugins/plugins/distortion/tanhwaveshaper/README.md)
-    - [ ] [Limiter](../vst3go-plugins/plugins/dynamics/limiter/README.md)
-    - [ ] [ModDelay](../vst3go-plugins/plugins/delay/moddelay/README.md):
-          resolve the retained Win32 and Win64 editor builds first.
-    - [ ] [Headphone Mix](../vst3go-plugins/plugins/spatial/headphone-mix/README.md)
+  - [x] Verify the ten projects whose captured originals use the host
+        panel. All 19 Linux VST3 classes return no custom editor and expose
+        93 named parameters. Verify all 77 ordinary editable controls,
+        15 program-selector descriptors and the crossover readout.
+    - [x] [ParametricEQ](../vst3go-plugins/plugins/eq/parametriceq/README.md)
+    - [x] [Linear Phase Frequency Crossover](../vst3go-plugins/plugins/filter/linear-phase-frequency-crossover/README.md)
+    - [x] [Simple Linkwitz-Riley Crossover](../vst3go-plugins/plugins/filter/simple-linkwitz-riley-crossover/README.md)
+    - [x] [SimpleFilter](../vst3go-plugins/plugins/filter/simplefilter/README.md)
+    - [x] [Weighting Filter](../vst3go-plugins/plugins/filter/weighting-filter/README.md)
+    - [x] [Analogue Mojo](../vst3go-plugins/plugins/distortion/analogue-mojo/README.md)
+    - [x] [TanhWaveshaper](../vst3go-plugins/plugins/distortion/tanhwaveshaper/README.md)
+    - [x] [Limiter](../vst3go-plugins/plugins/dynamics/limiter/README.md)
+    - [x] [ModDelay](../vst3go-plugins/plugins/delay/moddelay/README.md)
+    - [x] [Headphone Mix](../vst3go-plugins/plugins/spatial/headphone-mix/README.md)
   - [ ] Keep the host-panel editions of projects with a custom editor, such
         as the x64 builds of Simple Gate, Simple Sample Delay and Graphic EQ,
         on the DAW panel. The product items in 7.8.4 track each one.
