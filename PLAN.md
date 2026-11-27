@@ -2640,6 +2640,9 @@ Logger and VST Pascal Script.
           decimal and signed hexadecimal parsing. Preserve the
           measured HWND captures at 96 DPI and 2×. Cross-link the
           Cocoa depth clipboard fixture for both architectures.
+    - [x] Keep the depth text and parameter in sync when a host moves
+          focus during paste. Verify blur and refocus in all three HWND
+          and X11 classes with the previous raster comparisons intact.
     - [ ] Close stock control, text, dial and dropdown raster gaps.
           Verify Cocoa depth clipboard behavior and X11 clipboard
           retention across close without a manager. Run AppKit and
