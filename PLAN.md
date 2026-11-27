@@ -1600,8 +1600,11 @@ parameters, programs, original editor references and audio comparisons in
         shared hosting layer for VST3 children, including the child editor.
   - [ ] Port the DAV IIR up/down-sampler (orders up to 16, Butterworth and
         Chebyshev I characteristics) to algo-dsp. Port the 13 split modes.
-  - [ ] Compare a wrapped reference plugin against the original wrappers
-        under Wine and in REAPER.
+  - [x] Capture native and generic child views in the original
+        Oversampler and Split templates. Verify the original Merger
+        creator's generated layout and child parameter order.
+  - [ ] Compare the VST3 wrapper runtime against those original views
+        under Wine and in REAPER after the hosting layer lands.
 - [ ] [VST interfaced ASIO-Host](../vst3go-plugins/plugins/hosting/vst-interfaced-asio-host/PORT.md)
   - [x] Identify five distributed editions. Capture both released
         editor layouts and verify driver selection, the checkbox and
@@ -3099,9 +3102,14 @@ original client sizes from the
 
 **Hosting (2)**
 
-- [ ] [Plugin Wrappers](../vst3go-plugins/plugins/hosting/plugin-wrappers/README.md):
-      identify each generated DLL and its input plug-ins, then port the
-      template views. Merger tools generate user-designed layouts.
+- [ ] [Plugin Wrappers](../vst3go-plugins/plugins/hosting/plugin-wrappers/testdata/reference/EDITORS.md)
+  - [x] Identify the released templates and compare native and generic
+        Simple Delay children. Capture 23 original states and verify the
+        Merger creator's ten-control DLL and layout before its editor fault.
+  - [ ] Provide the hosting and child-state contract in 7.7. Port the
+        template strips, dynamic child placement and generic fallback.
+        Validate each Merger layout and resolve the original editor fault
+        and password-protected Split 661D release.
 - [ ] [VST interfaced ASIO-Host](../vst3go-plugins/plugins/hosting/vst-interfaced-asio-host/testdata/reference/EDITORS.md)
   - [x] Capture both layouts across all five originals. Compare the
         identical 251 × 104 pair and identical 332 × 236 trio. Verify
