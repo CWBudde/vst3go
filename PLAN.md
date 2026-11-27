@@ -512,8 +512,10 @@ parameters, programs, original editor references and audio comparisons in
 - [ ] [Soul EQ](../vst3go-plugins/plugins/eq/soul-eq/README.md)
   - [x] Match 281 release captures across the three listening-test modes,
         rate setup orders and timed edits. Reopen edited Init slots in REAPER.
-  - [ ] Verify the original editor and its six snapshots, additional native
-        hosts and the exact same-value write in an audio-only parameter queue.
+  - [x] Capture both original editors and verify the published
+        six live snapshots independently of the four host programs.
+  - [ ] Finish matching editor state and renderer permissions in Phase
+        7.8. Verify native hosts and same-value audio-only queue writes.
 - [ ] [Tiny-Q](../vst3go-plugins/plugins/eq/tiny-q/README.md)
   - [x] Compare 363 renders across the website release and two matching
         developer checkout builds. Restore the four editable Init slots.
@@ -2832,9 +2834,13 @@ original client sizes from the
 - [ ] [Pushtec 5+1A](../vst3go-plugins/plugins/eq/pushtec-5-1a/README.md):
       capture a release of the retained 653 × 262 form. Settle the joint
       credit and licensing terms for the editor and assets before porting.
-- [ ] [Soul EQ](../vst3go-plugins/plugins/eq/soul-eq/README.md): port the
-      718 × 369 editor of the published `TestEQ.dll` and resolve the separate
-      retained 718 × 381 Soul EQ build.
+- [ ] [Soul EQ](../vst3go-plugins/plugins/eq/soul-eq/testdata/reference/EDITORS.md)
+  - [x] Verify the published 718 × 381 X/Y/Z form and six A–F snapshots.
+        Capture the retained 2010 718 × 369 A–P view and its separate
+        gestures. Measure snapshot recall within one host program.
+  - [ ] Confirm exact procedural renderer reuse permission. Add the
+        six independent snapshots and their original automation and
+        recall behavior, then port the edition-specific forms.
 - [ ] [UNIQUE EQ](../vst3go-plugins/plugins/eq/unique-eq/testdata/reference/EDITORS.md)
   - [x] Capture 15 frames across the published 2008 and retained Win64
         360 × 154 forms. Verify their distinct dials and the native
