@@ -2590,10 +2590,15 @@ Logger and VST Pascal Script.
           original frames pixel for pixel under Wine. Compare 12 X11
           frames at 1× and three scaled HWND states. At 1× locally
           available Tahoma leaves 6.84–8.52 mean RGB levels of error.
+    - [x] Recheck all 552 original audio cases. The retained Win64
+          Lazarus FIR keeps three check wrappers through open and start.
+          Each rejects its own callback address and returns before DSP.
+          The retained Win64 IIR installs working callbacks on open.
     - [ ] Close stock control, text, dial, dropdown and clipboard gaps
           on X11. Port the working forms to Cocoa and verify native
-          DAWs and HiDPI states. Capture audible output and match the
-          distinct spinner in the retained Win64 Lazarus FIR edition.
+          DAWs and HiDPI states. Locate an audible Lazarus FIR build
+          or reproduce its source with working callback registration
+          before adding the edition with its distinct spinner.
   - [ ] Flanger editor parity.
     - [x] Verify the 195 × 89 October and January forms. Port both to
           HWND with the original dial strip and their distinct gestures.
