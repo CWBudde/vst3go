@@ -1992,10 +1992,12 @@ Logger and VST Pascal Script.
     - [x] Compare physical mouse and keyboard selection in the three
           Win32 forms. Verify drag, Shift+Right and Ctrl+C on both X11
           editions in native REAPER, including the copied CRLF.
-    - [ ] Match the native control and memo raster, caret, wrapping and
-          focus traversal on X11. The fresh retained Win64 VST2 physical
-          replay returned load error 998. Run native Windows and macOS
-          DAW checks.
+    - [x] Match X11 forward tab order and each edition's physical
+          Shift+Tab jump from Memo. Verify focus and Space activation
+          in native REAPER and re-render both reopened sessions.
+    - [ ] Match the native control and memo raster, caret and wrapping
+          on X11. The fresh retained Win64 VST2 physical replay returned
+          load error 998. Run native Windows and macOS DAW checks.
   - [ ] Sigma Delta editor parity.
     - [x] Redraw the published signal path using agg-go and verify the branch
           states, numeric and hover readouts, and editor gestures on X11 and
