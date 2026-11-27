@@ -1337,9 +1337,11 @@ parameters, programs, original editor references and audio comparisons in
         retained decoder's explicit zero-latency four-channel matrix.
         Reopen all four classes in Linux REAPER, pass 188 SDK checks
         and cross-build Windows x64.
-  - [ ] Verify native hosts, the static original editor and the alternate
-        retained SQ decoder. Both published QS decode callbacks leave all
-        probed output buffers untouched.
+  - [x] Capture all six static original editors and port the four matching
+        HWND panels. Verify eight pixel-identical pairs and 2× views.
+  - [ ] Verify native hosts and the alternate retained SQ decoder.
+        Both published QS decode callbacks leave all probed output
+        buffers untouched. Finish editor platform coverage in Phase 7.8.
 - [ ] [Quadropolis](../vst3go-plugins/plugins/spatial/quadropolis/PORT.md)
   - [x] Verify the published 2004 right-ear-only and 2010 binaural classes
         using external checksum-verified HRTFs. Match 270 reference
@@ -1379,12 +1381,14 @@ parameters, programs, original editor references and audio comparisons in
         Setup 1 active. The port applies the selected local setup.
         Establish panel artwork permission in Phase 7.8.
 - [ ] [Tina-Turner](../vst3go-plugins/plugins/spatial/tina-turner/PORT.md)
-  - [x] Identify the single-Angle 2005 installer. Match 252 original
+  - [x] Identify the single-Angle April 2005 installer. Match 252 original
         replacements and accumulating captures within 4.553e-21. Verify
         untouched silence and explicit 0° across three Linux REAPER
         project reopens, 47 SDK checks and the Windows x64 cross-build.
-  - [ ] Verify the original 245 × 269 editor, native Windows and macOS
-        hosts, and the physical crossed rear-speaker wiring.
+  - [x] Capture the original 245 × 269 editor and verify attachment,
+        rotation, automation and reopening under Wine.
+  - [ ] Verify native hosts and the physical crossed rear-speaker wiring.
+        Establish portrait reuse permission before porting the editor.
 
 #### Instruments and vocoders
 
@@ -1737,14 +1741,14 @@ linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATAL
 | Platform | Current custom editor coverage | Remaining platform work |
 | --- | --- | --- |
 | Linux X11 | Ather, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
-| Windows HWND | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
+| Windows HWND | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Quadrophonics, Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
 | macOS Cocoa | Barberpole Tuner, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
 
-Eighty-one catalog projects have at least one native VST3 editor.
-X11 covers 37, HWND covers 79, and Cocoa covers 29. The
+Eighty-two catalog projects have at least one native VST3 editor.
+X11 covers 37, HWND covers 80, and Cocoa covers 29. The
 [original editor inventory](../vst3go-plugins/docs/research/original-editors.md)
 lists native platforms alongside the original evidence for all 137 projects.
-At least 43 projects have a custom editor flag or registration in the original
+At least 42 projects have a custom editor flag or registration in the original
 evidence and still await a first VST3 editor.
 
 Progress is tracked per project:
@@ -1956,6 +1960,12 @@ Logger and VST Pascal Script.
     - [ ] Add X11 and Cocoa. Verify native HiDPI appearance and DAW behavior.
           Compare the retained stitched-dial form and resolve original
           editor writes at the two host-only FFT/window values.
+  - [ ] Quadrophonics editor parity.
+    - [x] Capture all six original 374 × 79 panels. Port the four VST3
+          classes to HWND with the stock original colors and captions.
+          Match eight captures and verify 2×, resize and reattachment.
+    - [ ] Add X11 and Cocoa, verify original HiDPI appearance and
+          native DAWs, and confirm retained edition mapping.
   - [ ] 2-Oszillator Synth editor parity.
     - [x] Port the 498 × 189 published editor with its two ADSR graphs,
           native controls and procedural agg-go keyboard. Match all 28
@@ -2796,7 +2806,7 @@ original client sizes from the
       port the 524 × 366 editor of the January 2005 ITA installer DLL,
       including `.dyn` profile loading.
 
-**Spatial (9)**
+**Spatial (8)**
 
 - [ ] [Digital Crosstalk Cancellator (DCC)](../vst3go-plugins/plugins/spatial/digital-crosstalk-cancellator-dcc/testdata/reference/EDITORS.md)
   - [x] Match both release descriptors and eight original editor frames.
@@ -2812,8 +2822,6 @@ original client sizes from the
       HRTF data from 7.7.
 - [ ] [PhaseBug](../vst3go-plugins/plugins/spatial/phasebug/README.md): port the
       316 × 309 editor of the four captured originals.
-- [ ] [Quadrophonics](../vst3go-plugins/plugins/spatial/quadrophonics/README.md):
-      port the 374 × 79 editor of all six matrices.
 - [ ] [Quadropolis](../vst3go-plugins/plugins/spatial/quadropolis/README.md):
       port the 137 × 137 (2004, `QuaD`) and 192 × 192 (2010, `Quad`) editors.
       Needs its data from 7.7.
@@ -2827,8 +2835,14 @@ original client sizes from the
   - [ ] Confirm reuse permission for both illustrations. Port the
         edition-specific panels and verify whether any released UI
         route exposes the original HRTF import dialog.
-- [ ] [Tina-Turner](../vst3go-plugins/plugins/spatial/tina-turner/README.md):
-      port the 245 × 269 editor.
+- [ ] [Tina-Turner](../vst3go-plugins/plugins/spatial/tina-turner/testdata/reference/EDITORS.md)
+  - [x] Capture the April 2005 single-Angle 245 × 269 editor, including
+        rotation, idle/active opacity, host automation and reopen.
+        Verify the default 0° audio activation on editor attachment.
+  - [ ] Confirm reuse permission for the portrait and striped artwork.
+        Port the April editor and its observed audio behavior. Locate a
+        matching binary for the retained `TINA` form with Punch
+        and resolve the reported January edition.
 
 **Synth (2)**
 
