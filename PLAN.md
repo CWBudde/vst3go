@@ -1995,9 +1995,13 @@ Logger and VST Pascal Script.
     - [x] Match X11 forward tab order and each edition's physical
           Shift+Tab jump from Memo. Verify focus and Space activation
           in native REAPER and re-render both reopened sessions.
-    - [ ] Match the native control and memo raster, caret and wrapping
-          on X11. The fresh retained Win64 VST2 physical replay returned
-          load error 998. Run native Windows and macOS DAW checks.
+    - [x] Wrap X11 memo rows at the display font width and preserve the
+          original copied bytes across wrap and reflow. Compare a long
+          native original trace and repeat the Linux REAPER replay.
+    - [ ] Match the native control and memo raster, exact word-break
+          positions and caret on X11. The fresh retained Win64 VST2
+          physical replay returned load error 998. Run native Windows
+          and macOS DAW checks.
   - [ ] Sigma Delta editor parity.
     - [x] Redraw the published signal path using agg-go and verify the branch
           states, numeric and hover readouts, and editor gestures on X11 and
