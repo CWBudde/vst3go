@@ -521,7 +521,10 @@ parameters, programs, original editor references and audio comparisons in
 - [ ] [UNIQUE EQ](../vst3go-plugins/plugins/eq/unique-eq/README.md)
   - [x] Match 180 renders from both releases, including fractional Power
         and Pad behavior. Reopen all seven controls and the editable Init slot.
-  - [ ] Verify the original editor and additional native hosts.
+  - [x] Capture the published 2008 and retained Win64 editors. Verify
+        native Pad attenuation at normalized zero and distinct dial input.
+  - [ ] Resolve native signed Pad, original project recall, the 2010
+        editor fault and additional native hosts.
 - [ ] [Valuable EQ](../vst3go-plugins/plugins/eq/valuable-eq/README.md)
   - [x] Compare Valueable and Valueable Stereo against five released
         DLLs. Match all 772 renders on the channels written by the originals.
@@ -535,8 +538,11 @@ parameters, programs, original editor references and audio comparisons in
 - [ ] [Bugpass](../vst3go-plugins/plugins/filter/bugpass/README.md)
   - [x] Compare 54 original renders and verify 3072-sample compensation
         at 48 and 96 kHz. Reopen editable programs in REAPER.
-  - [ ] Complete the native editor, soft bypass, aliased manual cutoff
-        endpoint and additional native hosts.
+  - [x] Capture and match all 13 paired states of the published
+        full editors. Verify independent, coupled and crossed cutoffs.
+  - [ ] Complete the matching editor after artwork permission and
+        manual/factory endpoint identity. Verify soft bypass and
+        additional native hosts.
 - [ ] [Bugpass Lite](../vst3go-plugins/plugins/filter/bugpass-lite/README.md)
   - [x] Compare both released binaries across 108 renders. Verify editable
         programs and the modern 768-sample compensation in REAPER.
@@ -2809,17 +2815,26 @@ original client sizes from the
 - [ ] [Soul EQ](../vst3go-plugins/plugins/eq/soul-eq/README.md): port the
       718 × 369 editor of the published `TestEQ.dll` and resolve the separate
       retained 718 × 381 Soul EQ build.
-- [ ] [UNIQUE EQ](../vst3go-plugins/plugins/eq/unique-eq/README.md): port the
-      captured 360 × 154 editor.
+- [ ] [UNIQUE EQ](../vst3go-plugins/plugins/eq/unique-eq/testdata/reference/EDITORS.md)
+  - [x] Capture 15 frames across the published 2008 and retained Win64
+        360 × 154 forms. Verify their distinct dials and the native
+        Pad attenuation at normalized zero. Identify the source artwork.
+  - [ ] Support native signed Pad state and measure full project recall.
+        Resolve the 2010 editor-open failure and retained audio parity.
+        Port the matching authorized forms within the release terms.
 - [ ] [Valuable EQ](../vst3go-plugins/plugins/eq/valuable-eq/README.md): port the
       359 × 395 mono (`VT63`) and 489 × 382 stereo (`VTST`) editors. Needs
       the sampled data and its licensing from 7.7.
 
 **Filter (3)**
 
-- [ ] [Bugpass](../vst3go-plugins/plugins/filter/bugpass/README.md): port the
-      300 × 167 editor of both Win32 downloads (`BugP`, `0x411`) next to the
-      Lite editor in the same bundle.
+- [ ] [Bugpass](../vst3go-plugins/plugins/filter/bugpass/testdata/reference/EDITORS.md)
+  - [x] Match 13 paired frames from the identical published 300 × 167
+        editors. Verify cutoff modifiers, crossing, wheel and recall.
+  - [ ] Confirm Mully’s background and handle artwork reuse. Distinguish
+        the 22,050 Hz factory endpoint from the 20,000 Hz manual setting.
+        Port the full editor alongside Lite and resolve the retained form
+        and its font reuse separately.
 - [ ] Lavaland editor parity.
   - [x] Compare all 17 captures of the two 302 × 195 published originals.
         Verify circular dial motion, stale visuals on host writes and reopening.
