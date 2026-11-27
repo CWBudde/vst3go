@@ -2636,13 +2636,16 @@ Logger and VST Pascal Script.
           invalid text behavior on X11. Verify all three classes can
           retry when a clipboard owner disconnects. The same-font
           comparison preserves all 15 sampled RGB frames.
+    - [x] Match the native HWND depth clipboard and the original
+          decimal and signed hexadecimal parsing. Preserve the
+          measured HWND captures at 96 DPI and 2×. Cross-link the
+          Cocoa depth clipboard fixture for both architectures.
     - [ ] Close stock control, text, dial and dropdown raster gaps.
-          Verify HWND and Cocoa depth clipboard behavior and X11
-          clipboard retention across close without a manager. Run the
-          AppKit fixture and matched HiDPI checks in native DAWs.
-          Locate an audible Lazarus FIR build or reproduce its source
-          with working callback registration before adding the edition
-          with its distinct spinner.
+          Verify Cocoa depth clipboard behavior and X11 clipboard
+          retention across close without a manager. Run AppKit and
+          matched HiDPI checks in native DAWs. Locate an audible
+          Lazarus FIR build or reproduce its source with working
+          callback registration before adding its distinct spinner.
   - [ ] Flanger editor parity.
     - [x] Verify the 195 × 89 October and January forms. Port both to
           HWND with the original dial strip and their distinct gestures.
