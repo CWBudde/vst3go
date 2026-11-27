@@ -2417,14 +2417,17 @@ Logger and VST Pascal Script.
           traces and against 264 original renders. Port the HWND editor.
           All 15 opaque dial comparisons match. Win64 REAPER under Wine
           recalls 4.65 semitones and accepts a second drag to 7.05.
+          Verify a native focus transfer releases capture and ends the
+          active edit through the HWND cancellation path.
     - [x] Cross-link the Intel macOS engine, registered Cocoa module
           and AppKit fixture. Recheck all X11 dial states and input.
     - [x] Translate the pinned stereo SSE path with SIMDe. Match all 24
           traces and written frame counts byte for byte under ARM64
           Linux emulation and measure zero callback allocations in 40
           cases. Verify the loader accepts compatible stereo and
-          rejects scalar stereo. Cross-link the Apple silicon engine,
-          VST3 module and AppKit fixture.
+          rejects scalar stereo. Replay all 264 stereo references and
+          288 Split cases under ARM64 Linux emulation. Cross-link the
+          Apple silicon engine, VST3 module and AppKit fixture.
     - [ ] Match captions and randomized backgrounds. Run native
           Windows and macOS DAWs and compare matched HiDPI states.
           Resolve the 2009 DSP and retained editions.
@@ -2446,6 +2449,10 @@ Logger and VST Pascal Script.
           comparisons across 288 runs and allocates zero in 40 callback
           probes on scalar Linux. Verify the final ARM engine and classes
           cross-link.
+    - [x] Balance edits before clamping a replacement attachment.
+          Verify reentry from the same parameter's BeginEdit and from
+          the first EndEdit in a linked pair. Match the earlier traces
+          for all 46 HWND and X11 states and replay all 288 audio cases.
     - [ ] Run AppKit and native DAWs at matched HiDPI. Close caption,
           panel-edge and randomized background gaps. Resolve the
           retained load faults.
@@ -2625,8 +2632,14 @@ Logger and VST Pascal Script.
     - [x] Port the three working forms to Cocoa. Cross-link both
           architectures and the AppKit fixture. Compare all 15 X11
           frames byte for byte and repeat native REAPER depth recall.
-    - [ ] Close stock control, text, dial, dropdown and clipboard gaps.
-          Verify the AppKit fixture, native DAWs and HiDPI states.
+    - [x] Match sampled Win32 depth copy, cut, paste and
+          invalid text behavior on X11. Verify all three classes can
+          retry when a clipboard owner disconnects. The same-font
+          comparison preserves all 15 sampled RGB frames.
+    - [ ] Close stock control, text, dial and dropdown raster gaps.
+          Verify HWND and Cocoa depth clipboard behavior and X11
+          clipboard retention across close without a manager. Run the
+          AppKit fixture and matched HiDPI checks in native DAWs.
           Locate an audible Lazarus FIR build or reproduce its source
           with working callback registration before adding the edition
           with its distinct spinner.
