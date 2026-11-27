@@ -510,7 +510,9 @@ parameters, programs, original editor references and audio comparisons in
   - [x] Match Smallifopit 8-band mono and stereo DSP and editable programs.
   - [x] Reproduce 2784 renders across both releases and the four shell classes,
         including running edits. Reopen the six-class bundle in Linux REAPER.
-  - [ ] Verify the Smallifopit native editors and remaining hosts.
+  - [x] Capture all three original standalones and eight shell editors.
+        Verify the later editions' shared overview, EQ drags and Armyfopit reset.
+  - [ ] Complete Phase 7.8 editors and test the remaining native hosts.
 - [ ] [Pushtec 5+1A](../vst3go-plugins/plugins/eq/pushtec-5-1a/README.md)
   - [x] Confirm attribution and the original archive's redistribution terms.
   - [ ] Obtain the contributors' VST3 port authorization.
@@ -1796,10 +1798,10 @@ linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATAL
 | --- | --- | --- |
 | Linux X11 | 2-Oszillator Synth, Ather, Barberpole Flanger, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), Spectral Gate, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
 | Windows HWND | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Exciter, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, ITA Phaser, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Quadrophonics, Quadropolis (2010), Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
-| macOS Cocoa | 2-Oszillator Synth, Barberpole Flanger, Barberpole Tuner, Bode Frequency Shifter, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
+| macOS Cocoa | 2-Oszillator Synth, Barberpole Flanger, Barberpole Tuner, Bode Frequency Shifter, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
 
 Eighty-eight catalog projects have at least one native VST3 editor.
-X11 covers 46, HWND covers 86, and Cocoa covers 40. The
+X11 covers 46, HWND covers 86, and Cocoa covers 41. The
 [original editor inventory](../vst3go-plugins/docs/research/original-editors.md)
 lists native platforms alongside the original evidence for all 137 projects.
 At least 36 projects have a custom editor flag or registration in the original
@@ -1968,9 +1970,13 @@ Logger and VST Pascal Script.
     - [x] Port the published 200 × 220 HWND meter, its four context menu
           entries and live Blend trail. Check the traced point positions,
           scaling and reopening under Wine.
+    - [x] Add the fixed Cocoa view with the shared agg-go plot, live
+          Blend and four context menu entries. Cross-link the module and
+          AppKit fixture on Intel and Apple Silicon. Verify ten retained
+          HWND replay frames remain pixel-identical.
     - [ ] Establish permission for the original photographic backdrop.
           Close raster differences, reconcile the X11 menu with the
-          published release, add Cocoa and verify native DAWs.
+          published release and verify native Windows and macOS DAWs.
   - [ ] BetaMeta editor parity.
     - [x] Identify Meta White and Meta Old in the published DLL. Verify the
           Windows meter at 1× and 2×, including mode, levels and reopening.
@@ -2859,9 +2865,14 @@ original client sizes from the
   - [ ] Expose the loaded filter responses and original input and output
         peak telemetry for the January display. Resolve the February
         selector and DSP mapping. Port both original layouts.
-- [ ] [Posihfopit](../vst3go-plugins/plugins/eq/posihfopit/README.md): port the
-      598 × 282 Posihfopit, 400 × 188 Armyfopit and 332 × 143 Smallifopit
-      editors and the 408 × 227 overview for every shell ID.
+- [ ] [Posihfopit](../vst3go-plugins/plugins/eq/posihfopit/testdata/reference/EDITORS.md)
+  - [x] Capture 54 states across the three standalone and eight shell cases.
+        Verify 598 × 282 Posihfopit, 400 × 188 Armyfopit, 332 × 143
+        Smallifopit and the 400 × 201 Masterfopit graph client.
+  - [ ] Confirm exact artwork and design reuse. Port the three editors
+        and editable overview. Reconcile the original channel and
+        four-band actions with VST3 classes and implement Armyfopit's
+        alternate calculation mode.
 - [ ] [Pushtec 5+1A](../vst3go-plugins/plugins/eq/pushtec-5-1a/README.md):
       capture a release of the retained 653 × 262 form. Settle the joint
       credit and licensing terms for the editor and assets before porting.
