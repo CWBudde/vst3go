@@ -695,8 +695,10 @@ parameters, programs, original editor references and audio comparisons in
         transformer, detector, automation, finite expansion and rate-change
         captures. Reopen both layouts and edited programs in REAPER.
         Use the pinned DAV curve and timing from [algo-dsp PR #49](https://github.com/CWBudde/algo-dsp/pull/49).
-  - [ ] Check original graphics, meters, retained editions and additional
-        native hosts. The port underflows safely at extreme expansion.
+  - [x] Compare the six original 860 × 186 editors, including the released
+        mono/stereo control parity, live gain reduction and reopened state.
+  - [ ] Finish Phase 7.8, verify retained editions and native hosts. The
+        port underflows safely at extreme expansion.
 - [ ] [EnhancedGate](../vst3go-plugins/plugins/dynamics/enhancedgate/README.md)
   - [x] Match all 114 x86 release captures bit for bit, including the +40 dB
         startup gain, explicit +1 dB endpoint write and Power bypass. Reopen
@@ -1143,7 +1145,9 @@ parameters, programs, original editor references and audio comparisons in
         remaining peak difference is 3.73e-9. Verify all four factory slots and
         one edit in reopened Linux REAPER projects, SDK validation and Win64
         cross-build.
-  - [ ] Verify the original editor, double-processing capability and native
+  - [x] Port the published HWND form and match all 17 captures, including
+        original factory aliases and the transient stage position.
+  - [ ] Finish Phase 7.8 and verify double-processing capability and native
         Windows and macOS hosts.
 - [ ] [SoundTouch based Pitch Shifter](../vst3go-plugins/plugins/pitch/soundtouch-based-pitch-shifter/PORT.md)
   - [x] Match 264 renders from the 2010 stereo edition within 2.39e-7,
@@ -1693,14 +1697,14 @@ linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATAL
 | Platform | Current custom editor coverage | Remaining platform work |
 | --- | --- | --- |
 | Linux X11 | Ather, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, EeeekU, Hard Knee Compressor, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
-| Windows HWND | Ather, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Freeverb, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Lookahead Limiter, MoogVST, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, QR-Filter, Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
+| Windows HWND | Ather, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Lookahead Limiter, MoogVST, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, QR-Filter, Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
 | macOS Cocoa | Barberpole Tuner, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, Hard Knee Compressor, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Limiter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
 
-Sixty-eight catalog projects have at least one native VST3 editor.
-X11 covers 32, HWND covers 66, and Cocoa covers 25. The
+Sixty-nine catalog projects have at least one native VST3 editor.
+X11 covers 32, HWND covers 67, and Cocoa covers 25. The
 [original editor inventory](../vst3go-plugins/docs/research/original-editors.md)
 lists native platforms alongside the original evidence for all 137 projects.
-At least 56 projects have a custom editor flag or registration in the original
+At least 55 projects have a custom editor flag or registration in the original
 evidence and still await a first VST3 editor.
 
 Progress is tracked per project:
@@ -1881,6 +1885,15 @@ Logger and VST Pascal Script.
 - [ ] Bring the editors first ported during 7.8 up to parity, using the
       criteria in 7.8.3. Add the missing X11 and Cocoa views where only
       the Windows editor exists.
+  - [ ] Granular Pitch Shifter editor parity.
+    - [x] Capture all three original 277 × 93 forms. Port the published
+          January 2010 HWND design using the original dial strip and match
+          all 17 captures. Verify pointer edits, factory alias display,
+          scale, saved state and synchronous removal and reattachment.
+    - [ ] Reconcile the original grain write on attachment with VST3
+          saved-state preservation. Verify the retained 200 px travel,
+          wheel and reset behavior. Add X11 and Cocoa, compare HiDPI
+          captures and verify native DAW behavior.
   - [ ] SoundTouch based Pitch Shifter editor parity.
     - [x] Capture the three Win32 editors. Port the 129 × 128 published 2010
           form to X11 on Linux amd64 with `soundtouch141`. Match every opaque
@@ -2512,8 +2525,12 @@ original client sizes from the
 - [ ] [Linear Phase Butterworth](../vst3go-plugins/plugins/filter/linear-phase-butterworth/README.md):
       locate the Delphi project and capture the HP and LP editors of the
       November 2009 installer before porting them.
-- [ ] [Rubberfilter](../vst3go-plugins/plugins/filter/rubberfilter/README.md):
-      capture and port the editors of both published Win32 builds (`Rubb`).
+- [ ] Rubberfilter editor parity.
+  - [x] Capture 15 states each for the two published 320 × 254 originals.
+        Verify the frequency bars, Ctrl fine motion, wheel, linked controls,
+        About, power and preset recall.
+  - [ ] Establish permission for the Stilianos Doussis graphics. Port
+        the authorized original forms and verify native hosts and scaling.
 
 **Distortion (10)**
 
@@ -2559,8 +2576,12 @@ original client sizes from the
   - [ ] Establish permission for the Cytomic-derived controls and meter.
         Verify the retained Win64 form and port matching views with the
         authorized design, then check scaling and native DAW behavior.
-- [ ] [Audiocation Compressor](../vst3go-plugins/plugins/dynamics/audiocation-compressor/README.md):
-      port the 860 × 186 mono and stereo installer editors.
+- [ ] Audiocation Compressor editor parity.
+  - [x] Capture the six original 860 × 186 editors. Match 23 paired
+        published mono/stereo frames and verify live gain reduction and recall.
+  - [ ] Establish permission for the Audiocation/Patrik Sneyd design and
+        resources. Compare the retained forms, port the authorized views
+        and verify automation and native DAW behavior.
 - [ ] LA4029 editor parity.
   - [x] Capture both 338 × 323 Win32 releases. Verify the distinct dial
         travel, Input/GR/Out meter modes and 5/50/500 ms speed menu.
@@ -2606,10 +2627,8 @@ original client sizes from the
       port the 317 × 190 editor of the December 2009 Win32 release. The
       January 2011 Win64 edition keeps the host panel.
 
-**Pitch (2)**
+**Pitch (1)**
 
-- [ ] [Granular Pitch Shifter](../vst3go-plugins/plugins/pitch/granular-pitch-shifter/README.md):
-      port the 277 × 93 editor of the January 2010 Win32 release (`Chor`).
 - [ ] [Split Harmonizer](../vst3go-plugins/plugins/pitch/split-harmonizer/README.md):
       port the 325 × 267 and 414 × 267 editors. Needs its data and the
       `soundtouch141` build decision from 7.7.
