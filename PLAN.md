@@ -954,9 +954,12 @@ parameters, programs, original editor references and audio comparisons in
   - [x] Compare 108 archived Win32 renders for the four-step, 12-tap stereo
         classic profile within 1.20e−7. Verify synthetic profile import,
         both edited program slots after REAPER reopen and SDK validation.
-  - [ ] Verify the loose Win32 build, which failed during the ordinary render,
-        additional profile formats, native editor and hosts. The installer
-        remains encrypted and the retained notice restricts distribution.
+  - [x] Verify the 2006 archive and identical retained alpha installer
+        use a 459 × 202 live editor. Measure 13 taps and five steps after
+        editor reopen and the independent saved 12-tap/four-step profile.
+  - [ ] Resolve the loose Win32 build's Gain, audio and editor faults.
+        Extend live geometry and profile behavior for the matching editor
+        in Phase 7.8. The publisher installers remain encrypted.
 - [ ] [Exciter](../vst3go-plugins/plugins/distortion/exciter/testdata/reference/CAPTURE.md)
   - [x] Match 342 renders across the 2008, 2010 and 2011 editions. Verify
         the 2011 reset on resume and the older editions' retained history,
@@ -1766,10 +1769,10 @@ linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATAL
 | --- | --- | --- |
 | Linux X11 | 2-Oszillator Synth, Ather, Barberpole Flanger, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
 | Windows HWND | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Quadrophonics, Quadropolis (2010), Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
-| macOS Cocoa | Barberpole Flanger, Barberpole Tuner, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
+| macOS Cocoa | Barberpole Flanger, Barberpole Tuner, Bode Frequency Shifter, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
 
 Eighty-six catalog projects have at least one native VST3 editor.
-X11 covers 43, HWND covers 84, and Cocoa covers 33. The
+X11 covers 43, HWND covers 84, and Cocoa covers 35. The
 [original editor inventory](../vst3go-plugins/docs/research/original-editors.md)
 lists native platforms alongside the original evidence for all 137 projects.
 At least 38 projects have a custom editor flag or registration in the original
@@ -2001,10 +2004,13 @@ Logger and VST Pascal Script.
     - [x] Port the published form to X11 and match all 16 original
           captures and the HWND 2× capture. Verify a Gain drag and
           project reopen in native Linux REAPER.
+    - [x] Port the published view to Cocoa in fixed 242 × 128 points
+          with backing-scale rendering. Cross-link both architectures
+          and the AppKit fixture. Recheck HWND builds and X11 comparisons.
     - [ ] Resolve the retained editions that fault before the editor.
           Compare the original's opening damping write with the VST3
-          factory state. Add Cocoa, verify native Windows and macOS
-          and original HiDPI, and confirm impulse redistribution permission.
+          factory state. Verify native Windows, AppKit and macOS DAWs
+          and original HiDPI. Confirm impulse redistribution permission.
   - [ ] ConvoFXLite editor parity.
     - [x] Capture all three original DLLs and port the published
           242 × 128 Win32 view with its licensed KnobMan atlas. Match
@@ -2013,9 +2019,12 @@ Logger and VST Pascal Script.
     - [x] Port the published form to X11 and match all 15 published
           comparisons and the HWND 2× capture. Verify a Gain drag
           and project reopen in native Linux REAPER.
+    - [x] Port the published view to Cocoa in fixed 242 × 128 points
+          with backing-scale rendering. Cross-link both architectures
+          and the AppKit fixture. Recheck HWND builds and X11 comparisons.
     - [ ] Compare the different retained dials and startup values.
-          Resolve retained Win64 automation, add Cocoa and verify
-          native Windows and macOS and original HiDPI appearance.
+          Resolve retained Win64 automation and verify native Windows,
+          AppKit, macOS DAWs and original HiDPI appearance.
           Confirm permission to redistribute the external impulse responses.
   - [ ] Quadropolis editor parity.
     - [x] Verify the distinct 137 × 137 2004 and 192 × 192 2010 forms.
@@ -2807,9 +2816,16 @@ original client sizes from the
   - [ ] Confirm permission to reuse the original Corcovado and Cristo
         Redentor artwork. Verify exact modifier behavior on native
         Windows and port the three observed layouts.
-- [ ] [Dynamite](../vst3go-plugins/plugins/distortion/dynamite/README.md): port
-      the 497 × 219 editor of both retained Win32 DLLs (`DYNA`). The
-      encrypted website archives remain open.
+- [ ] [Dynamite](../vst3go-plugins/plugins/distortion/dynamite/testdata/reference/EDITORS.md)
+  - [x] Capture the 459 × 202 original archive editor and verify its
+        identical retained alpha payload, Gain, chart modes and file
+        chooser. Measure live geometry edits that change the audio
+        while preserving the stored preset dimensions.
+  - [ ] Support variable live geometry, profile loading and chart
+        actions before porting the matching editor. Confirm reuse
+        permission for original code or media if required.
+  - [ ] Resolve the loose DLL's open exception and obtain authorized
+        plaintext installers for both encrypted publisher downloads.
 - [ ] [Exciter](../vst3go-plugins/plugins/distortion/exciter/README.md): port the
       319 × 129 editor of the captured DLLs.
 - [ ] OpAmp editor parity.
