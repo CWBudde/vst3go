@@ -2604,6 +2604,10 @@ Logger and VST Pascal Script.
           original frames pixel for pixel under Wine. Compare 12 X11
           frames at 1× and three scaled HWND states. At 1× locally
           available Tahoma leaves 6.84–8.52 mean RGB levels of error.
+    - [x] Fix the HWND dial hit area. Physical Amplitude drags from
+          1 to 1.44 save and recall in all three Win64 REAPER instances
+          under Wine. All 12 original RGB frames and three archived
+          2× HWND frames still match pixel for pixel.
     - [x] Recheck all 552 original audio cases. The retained Win64
           Lazarus FIR keeps three check wrappers through open and start.
           Each rejects its own callback address and returns before DSP.
