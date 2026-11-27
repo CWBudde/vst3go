@@ -3272,14 +3272,22 @@ original client sizes from the
   - [x] Capture five states from the Win32 freeware `AXEQ` release.
         Verify its 619 × 300 editor and same-size active-instance Overview,
         graph edits and 32-program bank callback.
+  - [x] Verify the AIXcoustic license embedded in the 2008 freeware
+        installer and both earlier installers. Compare retained banks
+        with the captured 32-program round-trip bank.
   - [ ] Confirm exact artwork and bank reuse or use authorized external
         data. Port the freeware editor and test multi-instance selection.
-        Verify the licensed commercial and CM editions separately.
+        Capture the startup bank before selecting any program. Verify
+        the licensed commercial and CM editions separately.
 - [ ] [Noname EQ](../vst3go-plugins/plugins/eq/noname-eq/testdata/reference/EDITORS.md)
   - [x] Capture five original DLLs and 35 states. Verify two 718 × 381
         standalone layouts, both 718 × 419 split views, snapshot
         recall and the audible A/B selector in Single mode.
+  - [x] Verify the same release terms in the archive and installer
+        and locate the standalone and split renderer sources.
   - [ ] Obtain permission for the exact procedural textures and dials.
+        Locate the legacy Graphics32 dependencies and their reuse terms.
+        Verify full-project recall of all six standalone snapshots.
         Support independent live snapshots, graph settings and the
         Single A/B selector, including its reset on editor reopen.
         Port the separate standalone and split editions.
@@ -3287,13 +3295,17 @@ original client sizes from the
   - [x] Capture 54 states across the three standalone and eight shell cases.
         Verify 598 × 282 Posihfopit, 400 × 188 Armyfopit, 332 × 143
         Smallifopit and the 400 × 201 Masterfopit graph client.
+  - [x] Verify the matching Posihfopit and Armyfopit archive license.
+        Identify the original default artwork and separate skin credits.
   - [ ] Confirm exact artwork and design reuse. Port the three editors
         and editable overview. Reconcile the original channel and
         four-band actions with VST3 classes and implement Armyfopit's
         alternate calculation mode.
-- [ ] [Pushtec 5+1A](../vst3go-plugins/plugins/eq/pushtec-5-1a/README.md):
-      capture a release of the retained 653 × 262 form. Settle the joint
-      credit and licensing terms for the editor and assets before porting.
+- [ ] [Pushtec 5+1A](../vst3go-plugins/plugins/eq/pushtec-5-1a/README.md)
+  - [x] Identify the retained installer DLL with the compiled 653 × 262
+        form, six PNGs and the 45-program, 17-control resource bank.
+  - [ ] Capture the installer editor in a native host. Resolve the joint
+        product terms and the separate LCD font rights before porting.
 - [ ] [Soul EQ](../vst3go-plugins/plugins/eq/soul-eq/testdata/reference/EDITORS.md)
   - [x] Verify the published 718 × 381 X/Y/Z form and six A–F snapshots.
         Capture the retained 2010 718 × 369 A–P view and its separate
@@ -3301,17 +3313,21 @@ original client sizes from the
   - [ ] Confirm exact procedural renderer reuse permission. Add the
         six independent snapshots and their original automation and
         recall behavior, then port the edition-specific forms.
+        Verify the snapshots separately from the four host programs on reopen.
 - [ ] [UNIQUE EQ](../vst3go-plugins/plugins/eq/unique-eq/testdata/reference/EDITORS.md)
   - [x] Capture 15 frames across the published 2008 and retained Win64
         360 × 154 forms. Verify their distinct dials and the native
         Pad attenuation at normalized zero. Identify the source artwork.
   - [ ] Support native signed Pad state and measure full project recall.
+        Check the native −12 dB state at normalized zero across reopen.
         Resolve the 2010 editor-open failure and retained audio parity.
         Port the matching authorized forms within the release terms.
 - [ ] [Valuable EQ](../vst3go-plugins/plugins/eq/valuable-eq/testdata/reference/EDITORS.md)
   - [x] Capture 137 states across all five originals. Verify the 359 × 395
         linked and 489 × 382 stereo forms, four matching strips, native
         dial behavior and the linked editor's same-value Mono write.
+  - [x] Verify the retained ValueableKnob.png against the large strip in
+        all five DLLs and its first frame against the KnobMan project.
   - [ ] Confirm reuse permission for all four strips within the
         original noncommercial terms. Port both editors with the
         verified external response tables and routing behavior.
@@ -3321,21 +3337,26 @@ original client sizes from the
 - [ ] [Bugpass](../vst3go-plugins/plugins/filter/bugpass/testdata/reference/EDITORS.md)
   - [x] Match 13 paired frames from the identical published 300 × 167
         editors. Verify cutoff modifiers, crossing, wheel and recall.
+  - [x] Identify Mully’s GUI credit and the whole-archive release terms.
   - [ ] Confirm Mully’s background and handle artwork reuse. Distinguish
-        the 22,050 Hz factory endpoint from the 20,000 Hz manual setting.
+        the 22,050 Hz factory endpoint from the 20,000 Hz manual setting
+        in original saved sessions with the same normalized values.
         Port the full editor alongside Lite and resolve the retained form
         and its font reuse separately.
 - [ ] Lavaland editor parity.
   - [x] Compare all 17 captures of the two 302 × 195 published originals.
         Verify circular dial motion, stale visuals on host writes and reopening.
   - [ ] Establish permission for the BetaBugsAudio panel, dial and pointer
-        artwork. Port the authorized design and verify native DAWs and scaling.
+        artwork. Check whether a same-value 3× edit changes the original
+        internal pass count. Port the authorized design and verify native
+        DAWs and scaling.
 - [ ] Rubberfilter editor parity.
   - [x] Capture 15 states each for the two published 320 × 254 originals.
         Verify the frequency bars, Ctrl fine motion, wheel, linked controls,
         About, power and preset recall.
   - [ ] Establish permission for the Stilianos Doussis graphics. Port
         the authorized original forms and verify native hosts and scaling.
+        Verify the distinct linked-control callback order and Futura font terms.
 
 **Distortion (6)**
 
@@ -3343,6 +3364,8 @@ original client sizes from the
   - [x] Capture 62 frames across five 443 × 314 editions. Verify the
         eight- and ten-harmonic forms, live plot and DC differences,
         host writes and program recall. Identify the shared background.
+  - [x] Compare the archive donationware and installer freeware terms
+        and confirm the same Corcovado backdrop in all five editions.
   - [ ] Confirm permission to reuse the original Corcovado and Cristo
         Redentor artwork. Verify exact modifier behavior on native
         Windows and port the three observed layouts.
@@ -3351,9 +3374,13 @@ original client sizes from the
         identical retained alpha payload, Gain, chart modes and file
         chooser. Measure live geometry edits that change the audio
         while preserving the stored preset dimensions.
+  - [x] Identify the actual alpha release terms and verify the prototype
+        logo and installer icon are outside the captured chart editor.
   - [ ] Support variable live geometry, profile loading and chart
         actions before porting the matching editor. Confirm reuse
         permission for original code or media if required.
+        Verify synthetic 12-to-13-tap and four-to-five-step edits with
+        the original saved geometry and measured output pairs.
   - [ ] Resolve the loose DLL's open exception and obtain authorized
         plaintext installers for both encrypted publisher downloads.
 - [ ] OpAmp editor parity.
@@ -3361,22 +3388,29 @@ original client sizes from the
         drag, step and wheel input, stale automation visuals and reopening.
   - [ ] Establish permission for the ITA wordmark and wave artwork. Port
         the authorized view and verify scaling and recall in native DAWs.
+        Preserve the gauge position-to-gain mapping and stale pointer
+        under host Gain changes.
 - [ ] [Scary](../vst3go-plugins/plugins/distortion/scary/testdata/reference/EDITORS.md)
   - [x] Capture 54 frames from all three 300 × 200 originals. Verify the
         two dials, distinct artwork and pointer pixels, and website-only
         value quantization on editor reopen.
   - [ ] Confirm permission for Mully’s graphics and the BetaBugs and
-        AiXcoustic marks. Port both layouts with their verified gestures.
+        AiXcoustic marks. Verify each edition’s dial grid, formatting and
+        attachment writeback before porting both layouts.
 - [ ] Toadstunnel editor parity.
   - [x] Capture default, automated and reopened states of the 335 × 89
         2003 form and the 588 × 193 2008 splitter with the embedded editor.
+  - [x] Verify the complete 2003 DLL is embedded in the 2008 splitter
+        and both releases share the retained photo and lettering bytes.
   - [ ] Establish permission for the original image and lettering. Capture
-        all splitter toolbar modes and Low/High interactions, port both
+        all 11 splitter toolbar modes and Low/High interactions, port both
         verified forms and check scaling and native DAW recall.
 - [ ] [Tubster](../vst3go-plugins/plugins/distortion/tubster/testdata/reference/EDITORS.md)
   - [x] Capture the 143 × 292 form and verify its eight gauges, two
         filter spinners and waveform. Measure below-range live gain
         and editor-only filter changes that survive an editor reopen.
+  - [x] Verify the released form has an empty artwork payload and
+        identify the separately licensed Graphics32 gauge unit.
   - [ ] Confirm exact form reuse permission and measure full project
         recall. Support live gauge values and editable filter stages
         independently of the host controls, then port the matching view.
