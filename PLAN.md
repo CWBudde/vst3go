@@ -937,7 +937,10 @@ parameters, programs, original editor references and audio comparisons in
   - [x] Reopen and render ten REAPER projects within 1.82e−12. Verify each
         edited inactive slot, validate all five classes and cross-build for
         Windows x64.
-  - [ ] Verify the original editors and physical Windows and macOS hosts.
+  - [x] Capture 62 states across five original editors. Verify the
+        distinct harmonic, phase, DC and plot controls.
+  - [ ] Confirm the background artwork permission and verify exact
+        modifier behavior and physical Windows and macOS hosts.
         The native VST3 runtime still exposes only float32 processing.
 - [ ] [Decimator](../vst3go-plugins/plugins/distortion/decimator/README.md)
   - [x] Match all 120 comparable original renders bit for bit, including the
@@ -2797,9 +2800,13 @@ original client sizes from the
 
 **Distortion (7)**
 
-- [ ] [Christortion](../vst3go-plugins/plugins/distortion/christortion/README.md):
-      identify and capture the editor of the four published builds and the
-      retained Win64 DLL, then port it.
+- [ ] [Christortion](../vst3go-plugins/plugins/distortion/christortion/testdata/reference/EDITORS.md)
+  - [x] Capture 62 frames across five 443 × 314 editions. Verify the
+        eight- and ten-harmonic forms, live plot and DC differences,
+        host writes and program recall. Identify the shared background.
+  - [ ] Confirm permission to reuse the original Corcovado and Cristo
+        Redentor artwork. Verify exact modifier behavior on native
+        Windows and port the three observed layouts.
 - [ ] [Dynamite](../vst3go-plugins/plugins/distortion/dynamite/README.md): port
       the 497 × 219 editor of both retained Win32 DLLs (`DYNA`). The
       encrypted website archives remain open.
