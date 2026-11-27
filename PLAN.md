@@ -582,8 +582,10 @@ parameters, programs, original editor references and audio comparisons in
 - [ ] [Lavaland](../vst3go-plugins/plugins/filter/lavaland/README.md)
   - [x] Match 78 release renders across the five oversampling settings,
         live edits and rail saturation. Reopen both tested settings in REAPER.
-  - [ ] Verify the original editor, repeated same-value setter behavior
-        and remaining native hosts.
+  - [x] Compare both 302 × 195 original editors in all 17 captured states
+        and verify their matching circular dial and reopen behavior.
+  - [ ] Resolve the original artwork permission in Phase 7.8. Verify
+        repeated same-value setter behavior and remaining native hosts.
 - [ ] [Linear Phase Butterworth](../vst3go-plugins/plugins/filter/linear-phase-butterworth/README.md)
   - [x] Match HP and LP audio and adaptive latency across 252 release renders.
         Verify manual edits and restore compensation in fresh REAPER renders.
@@ -2573,8 +2575,11 @@ original client sizes from the
 - [ ] [Bugpass](../vst3go-plugins/plugins/filter/bugpass/README.md): port the
       300 × 167 editor of both Win32 downloads (`BugP`, `0x411`) next to the
       Lite editor in the same bundle.
-- [ ] [Lavaland](../vst3go-plugins/plugins/filter/lavaland/README.md): port the
-      302 × 195 editor of the matching `Lava` ZIP members.
+- [ ] Lavaland editor parity.
+  - [x] Compare all 17 captures of the two 302 × 195 published originals.
+        Verify circular dial motion, stale visuals on host writes and reopening.
+  - [ ] Establish permission for the BetaBugsAudio panel, dial and pointer
+        artwork. Port the authorized design and verify native DAWs and scaling.
 - [ ] Rubberfilter editor parity.
   - [x] Capture 15 states each for the two published 320 × 254 originals.
         Verify the frequency bars, Ctrl fine motion, wheel, linked controls,
