@@ -3429,35 +3429,51 @@ original client sizes from the
 - [ ] Adhesive editor parity.
   - [x] Compare 22 captured states of both 382 × 322 published forms.
         Verify control values, original gain-reduction meter and reopening.
+  - [x] Verify the matching DAV notice in the installer and archive.
+        Locate the seven Cytomic-named dial, switch and meter resources.
   - [ ] Establish permission for the Cytomic-derived controls and meter.
+        Compare raw detector gain reduction with the 40 ms meter during
+        driven and silent intervals.
         Verify the retained Win64 form and port matching views with the
         authorized design, then check scaling and native DAW behavior.
 - [ ] Audiocation Compressor editor parity.
   - [x] Capture the six original 860 × 186 editors. Match 23 paired
         published mono/stereo frames and verify live gain reduction and recall.
+  - [x] Distinguish the published DAV installer notice and the later
+        Audiocation notice. Verify the interface design credits.
   - [ ] Establish permission for the Audiocation/Patrik Sneyd design and
         resources. Compare the retained forms, port the authorized views
         and verify automation and native DAW behavior.
+        Verify the mono and stereo 20 ms meter averaging and idle clamp.
 - [ ] LA4029 editor parity.
   - [x] Capture both 338 × 323 Win32 releases. Verify the distinct dial
         travel, Input/GR/Out meter modes and 5/50/500 ms speed menu.
+  - [x] Verify the two release distributions and the retained TbT
+        attribution for the shared layout and controls.
   - [ ] Establish permission for the shared TbT-derived layout and
         artwork. Port both editions and verify live metering, gestures,
         automation, scaling and reopening in native DAWs.
+        Measure burst-to-silence decay in each speed and meter mode.
 - [ ] Multiband Compressor editor parity.
   - [x] Capture 29 published 775 × 307 states. Verify 15 band dials,
         two crossover scrollbars, the display-only Master Gain and 13
         live meters. Record the retained Win64 load error.
+  - [x] Verify the historical SlimSlowKnob bitmap in the Win32 DLL and
+        the retained PNG against the Win64 strip.
   - [ ] Establish permission for the C3-derived layout and Slim Slow Slider
         dial artwork. Resolve the retained Win64 form, port the authorized
         designs and verify host automation, HiDPI and native DAW recall.
+        Verify the 13 meter feeds and decay from untouched startup values.
 - [ ] Smooth Multiband Compressor editor parity.
   - [x] Capture 14 original 800 × 402 states. Verify the 21 dials,
         Shift-linked thresholds, switches, bypass, static transfer
         plots during processing and pixel-exact reopening.
+  - [x] Compare the original background, switches and dial strip with the
+        retained resources. Verify the retained Scott Kane credit.
   - [ ] Establish permission for the Scott Kane graphics. Port the
         authorized design and verify gestures, automation, scaling and
         recall on supported platforms.
+        Compare the static curves numerically and replay Shift-linked edits.
 
 **Delay (1)**
 
@@ -3465,9 +3481,12 @@ original client sizes from the
   - [x] Capture the September 2004 302 × 227 form and the May, April
         and February 2005 298 × 223 form. Match all 13 frames between
         the three later binaries. Record the two Distance mappings,
-        the hidden early Gain widgets and the X/Y drag and recall.
+        the initially hidden early Gain widgets and the X/Y drag and recall.
+  - [x] Find the early background double-click handler and the matching
+        Gain control declarations in the released and retained forms.
   - [ ] Establish permission for the original BetabugsAudio background,
         dials and X/Y graphics. Resolve the retained February DSP and class.
+        Verify Gain reveal, edits, callbacks and reopening in the early DLL.
   - [ ] Port verified editions with the authorized artwork and verify
         control edits, host automation and reopen on each platform.
 
