@@ -1811,12 +1811,12 @@ linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATAL
 
 | Platform | Current custom editor coverage | Remaining platform work |
 | --- | --- | --- |
-| Linux X11 | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Enhanced Gate, Exciter, Flanger, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Hum Removal, ITA Phaser, Lightweight Dynamics, Lightweight Feedback Compressor, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Parametri-Q Lite, Party-Delay, Plate Reverb, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), Spectral Gate, Spin Bug Lite, Split Harmonizer (amd64 with `soundtouch141`), StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
+| Linux X11 | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Enhanced Gate, Exciter, Flanger, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Hum Removal, ITA Phaser, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Parametri-Q Lite, Party-Delay, Plate Reverb, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), Spectral Gate, Spin Bug Lite, Split Harmonizer (amd64 with `soundtouch141`), StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
 | Windows HWND | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Exciter, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, ITA Phaser, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Parametri-Q Lite, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Quadrophonics, Quadropolis (2010), Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger, VST Pascal Script | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
-| macOS Cocoa | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, Bode Frequency Shifter, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Enhanced Gate, Exciter, Flanger, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Hum Removal, ITA Phaser, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Parametri-Q Lite, Party-Delay, Plate Reverb, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger and VST Pascal Script, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
+| macOS Cocoa | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, Bode Frequency Shifter, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Enhanced Gate, Exciter, Flanger, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Hum Removal, ITA Phaser, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Parametri-Q Lite, Party-Delay, Plate Reverb, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger and VST Pascal Script, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
 
 Ninety catalog projects have at least one native VST3 editor.
-X11 covers 70, HWND covers 88, and Cocoa covers 64. The
+X11 covers 74, HWND covers 88, and Cocoa covers 69. The
 [original editor inventory](../vst3go-plugins/docs/research/original-editors.md)
 lists native platforms alongside the original evidence for all 137 projects.
 At least 34 projects have a custom editor flag or registration in the original
@@ -2033,9 +2033,15 @@ Logger and VST Pascal Script.
           Blend and four context menu entries. Cross-link the module and
           AppKit fixture on Intel and Apple Silicon. Verify ten retained
           HWND replay frames remain pixel-identical.
+    - [x] Restore the published four-item X11 popup and the shared agg-go
+          Blend trail. Verify all three submenus, the Blend check,
+          Escape and anti-phase plotting in native REAPER. Reopen the
+          saved project twice and render sample-exact audio. Verify that
+          the popup follows the embedder's screen, releases both grabs on
+          ancestor hide and handles resize after parent destruction.
     - [ ] Establish permission for the original photographic backdrop.
-          Close raster differences, reconcile the X11 menu with the
-          published release and verify native Windows and macOS DAWs.
+          Match native text and menu raster, keyboard invocation and
+          HiDPI states. Run native Windows and macOS DAW checks.
   - [ ] BetaMeta editor parity.
     - [x] Identify Meta White and Meta Old in the published DLL. Verify the
           Windows meter at 1× and 2×, including mode, levels and reopening.
@@ -2771,9 +2777,13 @@ Logger and VST Pascal Script.
           states and verify 38 edit callbacks, 2× input and 48 original
           audio cases. Restore Threshold, Soft Clip and host Mix in
           fresh native REAPER.
+    - [x] Add the published Cocoa editor and cross-link the AppKit
+          fixture for Intel and Apple silicon. Reproduce all 38 X11
+          captures byte for byte and pass 48 original audio cases.
+          Cross-build Windows and check the existing Wine capture bank.
     - [ ] Match the group, LED, figure labels and characteristic plot.
           Resolve the retained VSTPack 1.5 developmental form and its
-          pointer behavior. Add Cocoa and verify matched HiDPI states
+          pointer behavior. Run AppKit and verify matched HiDPI states
           and native Windows and macOS DAWs.
   - [ ] Lightweight Feedback Compressor editor parity.
     - [x] Port all three 329 × 178 HWND editions with the original artwork
@@ -2783,43 +2793,74 @@ Logger and VST Pascal Script.
     - [x] Add the three X11 views. Match 90 HWND states outside text and
           reproduce 99 fresh Windows frames byte for byte. Verify 486
           audio checksums and native REAPER dial, switch and preset recall.
+    - [x] Add the three Cocoa forms and cross-link the AppKit fixture
+          for both Mac architectures. Reproduce all 99 X11 frames and
+          486 audio renders. Verify REAPER recall and compare the
+          Windows build after excluding its build ID and PE checksum.
     - [ ] Match caption, graph and LED pixels and review original
           attach-time clamping against existing VST3 session values.
-          Resolve the retained Win64 load failure, add Cocoa and verify
+          Resolve the retained Win64 load failure. Run AppKit and verify
           matched HiDPI states and native Windows and macOS DAWs.
   - [ ] Lightweight Feedback Limiter editor parity.
     - [x] Port the shared 326 × 178 Windows form with its licensed dial
           strip and agg-go transfer graph. Match the dials, text and
           idle and live meter in 48 paired frames. Verify Auto Gain lock,
           automation, saved recall, 125% and 200% scaling and host reentry.
-    - [ ] Match graph and LED edge pixels. Add X11 and Cocoa and
-          verify matched HiDPI states and native DAWs.
+    - [x] Add the X11 editor and match all 24 HWND states at 1×.
+          Compare all 48 original pairs and verify the Auto Gain lock.
+          Restore manual Make Up and enabled Auto Gain in native REAPER.
+          Verify 252 original audio cases and four live timing cases.
+    - [x] Add the Cocoa view and cross-link its AppKit fixture on both
+          Mac architectures. Replay 27 unchanged X11 states, native
+          REAPER recall and 252 original audio cases. Compare the
+          rebuilt Windows module after excluding its build ID and checksum.
+    - [ ] Match graph and LED edge pixels, run AppKit and verify
+          matched HiDPI states and native Windows and macOS DAWs.
   - [ ] Lightweight Multiband Compressor editor parity.
     - [x] Port the three 601 × 461 HWND forms using the original licensed
           dial strip and four agg-go plots. Compare 147 frames. Verify all
           27 dials, five switches, scaling, recall and reentry. Compare 32
           Auto Gain audio traces, including live curve and makeup edits.
-    - [ ] Match plot strokes, LED falloff and corners. Revisit the older
-          crossover readouts and Auto Gain disable writeback with saved-state
-          compatibility. Add X11 and Cocoa and verify matched HiDPI and native DAWs.
+    - [x] Add all three X11 forms. Match 147 HWND states outside captions
+          and verify all 27 dials, Auto Gain writeback and 344 audio cases.
+          Restore Threshold and Soft Clip in fresh native REAPER sessions.
+    - [x] Add all three Cocoa forms and cross-link the AppKit fixture
+          on both Mac architectures. Reproduce 153 X11 captures, native
+          REAPER recall and 344 audio cases. Cross-link the Windows module.
+    - [ ] Match plot strokes, LED falloff, captions and corners. Revisit
+          the older crossover readouts and Auto Gain disable writeback
+          against saved-state compatibility. Run AppKit and rerun the fresh
+          Windows probe and verify matched HiDPI and native DAWs.
   - [ ] Lightweight Soft Knee Compressor editor parity.
     - [x] Port all three 329 × 178 HWND editions with the original dial
           strip and an agg-go transfer graph. Compare 90 frames with
           exact dial, caption and background pixels. Verify the edit
           mapping, Auto Gain lock, recall, 125% and 200% sizing and reentry.
-    - [ ] Match the graph and LED edge raster and reconcile original
-          attach-time writeback below the dial minima with saved-session
-          values. Add X11 and Cocoa and verify matched HiDPI and native DAWs.
+    - [x] Add the three X11 forms. Match 90 HWND states outside text
+          and reproduce 99 fresh HWND frames byte for byte. Verify
+          159 published audio and transfer cases and restore physical
+          edits, Auto Gain and Pumpkin in native REAPER.
+    - [x] Add all three Cocoa forms and cross-link the AppKit fixture
+          for both Mac architectures. Reproduce 99 X11 captures, all
+          three REAPER recalls and 159 audio and transfer cases. Match
+          the Windows build after excluding its build ID and checksum.
+    - [ ] Match caption, graph and LED pixels and review original
+          attach-time writeback below the dial minima. Run AppKit and
+          verify matched HiDPI states and native Windows and macOS DAWs.
   - [ ] Lightweight Soft Knee Gate editor parity.
     - [x] Port all three published 253 × 178 Windows forms with the
           licensed dial strip and an agg-go transfer graph. Match the
           dials, captions and background in all 51 paired captures.
           Verify gesture mapping, visual limits, automation, recall,
           125% and 200% input and synchronous host callbacks.
+    - [x] Add the three X11 forms and match all 51 HWND frames at 1×.
+          Verify the graph differences against the four originals.
+          Recall physical Threshold edits in all three editions in
+          native REAPER and reproduce 396 native audio cases.
     - [ ] Match the graph raster and resolve the retained Win64 DLL that
           returns error 998 under Wine. Verify the original attach and
           automation clamp writebacks against the VST3's saved-state
-          preservation. Add X11 and Cocoa and verify native DAWs.
+          preservation. Add Cocoa and verify native Windows and macOS DAWs.
   - [ ] Lightweight Soft Knee Limiter editor parity.
     - [x] Port both 326 × 178 HWND classes with the original dial strip
           and an agg-go transfer graph. Compare 96 frames across four
