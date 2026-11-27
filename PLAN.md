@@ -858,8 +858,9 @@ parameters, programs, original editor references and audio comparisons in
         them for Windows x64.
   - [ ] Locate an audible binary or executable DSP for the separately
         named SKFBLimiter prototype. The retained implementation is disabled.
-  - [x] Verify both published HWND editions, including their control mappings
-        and independent saved-project recall in Windows REAPER under Wine.
+  - [x] Match all 34 original captures on Windows and X11, including captions.
+        Verify both classes and independent saved-project recall in Windows
+        REAPER under Wine and native Linux REAPER.
   - [ ] Check the retained x64 binary, which fails to load with Wine error
         998, and verify the remaining platforms and native hosts.
 - [ ] [Transient Bug](../vst3go-plugins/plugins/dynamics/transient-bug/testdata/reference/CAPTURE.md)
@@ -2364,20 +2365,21 @@ Logger and VST Pascal Script.
   - [ ] Soft Knee Feedback Limiter editor parity.
     - [x] Port the January 2010 and September 2008 ZIP 318 × 101 HWND
           editors with their licensed dial strip and release-specific controls.
-          Match all 17 January client captures and all 17 September dial
-          captures. Verify 125% and 200% scaling, host reentry, automation
+          Match all 34 client captures pixel for pixel. Verify 125% and 200%
+          scaling, host reentry, automation
           and independent project recall in Windows REAPER under Wine.
     - [x] Port both classes to X11 with the shared dial renderer and edit
-          mapping. Match all 34 captures outside captions. Verify 125% and
-          200% input, resize refusal, reentrant attachment and independent
+          mapping and licensed caption masks. Match all 34 captures pixel
+          for pixel. Verify 125% and 200% input, resize refusal, reentrant
+          attachment and independent
           pointer edits and project recall in native Linux REAPER.
     - [x] Port both 318 × 101 point Cocoa forms with the shared renderer
-          and release gestures. Cross-link both architectures and the
-          AppKit gesture, automation, state and reattachment fixture.
-    - [ ] Match captions on X11 and the September HWND. Verify the retained
-          Win64 form and resolve the SKFBLimiter prototype. Run the native
-          AppKit fixture, compare HiDPI states and verify attachment,
-          automation and recall in native Windows and macOS DAWs.
+          captions and release gestures. Cross-link both architectures and
+          the AppKit gesture, automation, state and reattachment fixture.
+    - [ ] Verify the retained Win64 form and resolve the SKFBLimiter
+          prototype. Run the native AppKit fixture, compare HiDPI states
+          and verify attachment, automation and recall in native Windows
+          and macOS DAWs.
   - [ ] Lookahead Limiter editor parity.
     - [x] Port the 297 × 123 Windows form with agg-go. Match the three dial
           faces and value captions in all five paired captures. Verify typed
