@@ -1214,8 +1214,10 @@ parameters, programs, original editor references and audio comparisons in
 - [ ] [ConvoFXLite](../vst3go-plugins/plugins/reverb/convofxlite/README.md)
   - [x] Compare the ten local release IR pairs, finite settings and tails.
         Reopen settings and verify three latency orders in REAPER on Linux.
-  - [ ] Verify the custom editor and live latency changes, and resolve asset
-        redistribution provenance and host checks on other platforms.
+  - [x] Port the published 242 × 128 HWND editor. Match all 15 panels
+        at equivalent settings and verify scale, gesture and state.
+  - [ ] Verify live latency changes and remaining edition and platform
+        parity in Phase 7.8. Establish impulse redistribution permission.
 - [ ] [Dynamic Convolution Plugin](../vst3go-plugins/plugins/reverb/dynamic-convolution-plugin/README.md)
   - [x] Identify the January 2005 ZIP, installer, and separate retained
         profiler DLL. Match 246 original renders sample-exact, including
@@ -1304,8 +1306,10 @@ parameters, programs, original editor references and audio comparisons in
         22-sample dry delays. Match 216 original captures within 2.981e-8.
         Verify three editable programs, five Linux REAPER reopens, both
         SDK classes, and Windows x64 cross-build.
-  - [ ] Verify the retained Win32 host-setter discrepancy on native hosts,
-        original editor and artwork, and physical Windows and macOS hosts.
+  - [x] Capture both 206 × 320 panels and verify the frequency slider,
+        width behavior and published Graphics32 warning under Wine.
+  - [ ] Verify host setters and the published width controls on native
+        Windows. Establish artwork reuse and port both forms in Phase 7.8.
 - [ ] [Headphone Mix](../vst3go-plugins/plugins/spatial/headphone-mix/PORT.md)
   - [x] Verify stereo crossfeed in the installer and right-input duplication
         in the retained Win32 and Win64 editions. Match 288 captures within
@@ -1746,14 +1750,14 @@ linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATAL
 | Platform | Current custom editor coverage | Remaining platform work |
 | --- | --- | --- |
 | Linux X11 | Ather, Barberpole Flanger, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
-| Windows HWND | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Quadrophonics, Quadropolis (2010), Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
+| Windows HWND | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFXLite, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Quadrophonics, Quadropolis (2010), Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
 | macOS Cocoa | Barberpole Flanger, Barberpole Tuner, Bode Frequency Shifter, Compander, Decimator, Degrading Delay, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Oversampled Tanh, Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
 
-Eighty-three catalog projects have at least one native VST3 editor.
-X11 covers 38, HWND covers 81, and Cocoa covers 30. The
+Eighty-four catalog projects have at least one native VST3 editor.
+X11 covers 38, HWND covers 82, and Cocoa covers 30. The
 [original editor inventory](../vst3go-plugins/docs/research/original-editors.md)
 lists native platforms alongside the original evidence for all 137 projects.
-At least 41 projects have a custom editor flag or registration in the original
+At least 40 projects have a custom editor flag or registration in the original
 evidence and still await a first VST3 editor.
 
 Progress is tracked per project:
@@ -1965,6 +1969,15 @@ Logger and VST Pascal Script.
     - [ ] Add X11 and Cocoa. Verify native HiDPI appearance and DAW behavior.
           Compare the retained stitched-dial form and resolve original
           editor writes at the two host-only FFT/window values.
+  - [ ] ConvoFXLite editor parity.
+    - [x] Capture all three original DLLs and port the published
+          242 × 128 Win32 view with its licensed KnobMan atlas. Match
+          15 pairs at equivalent settings and verify 2×, fractional IR
+          gestures, state restoration and callback reentry.
+    - [ ] Compare the different retained dials and startup values.
+          Resolve retained Win64 automation, add X11 and Cocoa and
+          verify native DAWs and original HiDPI appearance. Confirm
+          redistribution permission for the external impulse responses.
   - [ ] Quadropolis editor parity.
     - [x] Verify the distinct 137 × 137 2004 and 192 × 192 2010 forms.
           Port the 2010 shape to HWND and match both original captures.
@@ -2814,14 +2827,11 @@ original client sizes from the
       port the 325 × 267 and 414 × 267 editors. Needs its data and the
       `soundtouch141` build decision from 7.7.
 
-**Reverb (3)**
+**Reverb (2)**
 
 - [ ] [ConvoFX](../vst3go-plugins/plugins/reverb/convofx/README.md): capture the
       released artwork and interactions and port the 242 × 128 editor. Needs
       the impulse-response data from 7.7.
-- [ ] [ConvoFXLite](../vst3go-plugins/plugins/reverb/convofxlite/README.md): port
-      the 242 × 128 editor of the published `ConvoFXLite.dll`. Needs the
-      impulse-response data from 7.7.
 - [ ] [Dynamic Convolution Plugin](../vst3go-plugins/plugins/reverb/dynamic-convolution-plugin/README.md):
       port the 524 × 366 editor of the January 2005 ITA installer DLL,
       including `.dyn` profile loading.
@@ -2835,8 +2845,13 @@ original client sizes from the
   - [ ] Confirm permission to reuse the original BetabugsAudio form.
         Compare its MS Sans Serif heading on native Windows and port the
         exact 368 × 150 editor with the verified checkbox behavior.
-- [ ] [DualWideBug](../vst3go-plugins/plugins/spatial/dualwidebug/README.md):
-      port the 206 × 320 editor of both originals.
+- [ ] [DualWideBug](../vst3go-plugins/plugins/spatial/dualwidebug/testdata/reference/EDITORS.md)
+  - [x] Capture 34 frames across both 206 × 320 editions. Match the exact
+        background, width strip and slider assets. Verify the frequency
+        slider, width gestures and published Graphics32 warnings.
+  - [ ] Confirm reuse permission for the three BetaBugs assets. Resolve
+        the published dial and retained host-setter behavior on native
+        Windows, then port both edition-specific editors.
 - [ ] [HRTF 3D](../vst3go-plugins/plugins/spatial/hrtf-3d/README.md): port the
       307 × 284 editor and check the remaining editions and assets. Needs the
       HRTF data from 7.7.
