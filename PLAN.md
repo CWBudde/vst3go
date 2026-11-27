@@ -459,8 +459,11 @@ parameters, programs, original editor references and audio comparisons in
           finite captures and keep the 60 dB/oct lowpass finite in the two
           British modes where the original returned NaNs. Reopen both the
           earlier selector state and the newly edited slope in REAPER.
-    - [ ] Verify the original editor, authorize factory-bank distribution
-          and test additional native host platforms.
+    - [x] Capture the original 619 × 300 main editor and Overview.
+          Verify graph editing and the 32-program native bank callback.
+    - [ ] Confirm reuse permission and bank distribution or supply
+          authorized external data. Complete Phase 7.8 editors and
+          test additional native host platforms.
 - [ ] [Graphic EQ](../vst3go-plugins/plugins/eq/graphic-eq/README.md)
   - [x] Compare all 22 band controls and channel isolation across 207 audible
         release captures. Reopen the stereo program and edits in REAPER.
@@ -1088,6 +1091,8 @@ parameters, programs, original editor references and audio comparisons in
         renders, SDK validation and the Windows x64 cross-build.
   - [x] Port the 377 × 217 June 2005 HWND editor. Match all 18
         published panels and the original dual UI and host mappings.
+  - [x] Port the X11 editor and verify physical Rate editing and
+        project recall in native Linux REAPER.
   - [ ] Locate the published ITAP Pascal entry point. Finish Phase 7.8
         platform parity and verify physical Windows and macOS hosts.
 - [ ] [Phase-O-Matic](../vst3go-plugins/plugins/modulation/phase-o-matic/PORT.md)
@@ -1799,12 +1804,12 @@ linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATAL
 
 | Platform | Current custom editor coverage | Remaining platform work |
 | --- | --- | --- |
-| Linux X11 | 2-Oszillator Synth, Ather, Barberpole Flanger, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), Spectral Gate, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
+| Linux X11 | 2-Oszillator Synth, Ather, Barberpole Flanger, Barberpole Tuner, BetaMeta, Bode Frequency Shifter, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, ITA Phaser, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), Spectral Gate, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
 | Windows HWND | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Exciter, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, ITA Phaser, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Quadrophonics, Quadropolis (2010), Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, Spin Bug Lite, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger | Add missing editors and verify coverage on native Windows. Existing cross-build and Wine evidence is recorded by product. |
 | macOS Cocoa | 2-Oszillator Synth, Barberpole Flanger, Barberpole Tuner, Bode Frequency Shifter, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, EeeekU, Freeverb, Granular Pitch Shifter, Hard Knee Compressor, Linear Phase Butterworth, MoogVST, Noise Reduction, Oversampled Tanh, Quadrophonics, Quadropolis (2010), Sigma Delta, Simple Compressor (January 2010), Simple Sample Delay, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, Spectral Gate, StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, Third Octave Analyser, Tiny-Q, TunaBUG, Variable Delay, Vibrato, Vocoder and VST Host Opcode Logger, cross-built for arm64 and amd64. | Run the AppKit fixture and native DAW checks. Add the other custom editors. |
 
 Eighty-eight catalog projects have at least one native VST3 editor.
-X11 covers 46, HWND covers 86, and Cocoa covers 41. The
+X11 covers 47, HWND covers 86, and Cocoa covers 41. The
 [original editor inventory](../vst3go-plugins/docs/research/original-editors.md)
 lists native platforms alongside the original evidence for all 137 projects.
 At least 36 projects have a custom editor flag or registration in the original
@@ -2187,8 +2192,12 @@ Logger and VST Pascal Script.
           Verify six scrollbars, passive attachment, the distinct UI
           and host mappings, state, scaling, callback reentry and all
           126 original audio comparisons.
-    - [ ] Find the exact Delphi editor units. Add X11 and Cocoa and verify
-          native DAWs and original HiDPI behavior.
+    - [x] Port the X11 editor and verify the original size, keyboard,
+          gestures and fresh REAPER project recall. Match three published
+          1× panels and the full 754 × 434 HWND capture exactly.
+    - [ ] Match remaining X11 scrollbar focus and hover pixels. Find
+          the exact Delphi editor units, add Cocoa and verify native
+          Windows and macOS DAWs and original HiDPI behavior.
   - [ ] Advanced Clipper editor parity.
     - [x] Capture and port the 217 × 293 2011 and 217 × 234 2008 HWND
           forms with the licensed original dials. Compare 42 states,
@@ -2849,10 +2858,13 @@ original client sizes from the
 
 **EQ (8)**
 
-- [ ] [Electri-Q](../vst3go-plugins/plugins/eq/electri-q/README.md): port the
-      619 × 300 editor and its 307 × 180 overview. The Win32 Posihfopit
-      edition (`AXEQ`) advertises the editor; capture the commercial edition.
-      Needs the factory bank from 7.7.
+- [ ] [Electri-Q](../vst3go-plugins/plugins/eq/electri-q/testdata/reference/EDITORS.md)
+  - [x] Capture five states from the Win32 freeware `AXEQ` release.
+        Verify its 619 × 300 editor and same-size active-instance Overview,
+        graph edits and 32-program bank callback.
+  - [ ] Confirm exact artwork and bank reuse or use authorized external
+        data. Port the freeware editor and test multi-instance selection.
+        Verify the licensed commercial and CM editions separately.
 - [ ] [Noname EQ](../vst3go-plugins/plugins/eq/noname-eq/testdata/reference/EDITORS.md)
   - [x] Capture five original DLLs and 35 states. Verify two 718 × 381
         standalone layouts, both 718 × 419 split views, snapshot
