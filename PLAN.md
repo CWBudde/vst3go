@@ -3242,8 +3242,14 @@ Logger and VST Pascal Script.
           125% and 200%, and clicks after reopening in Linux REAPER.
     - [x] Port both forms to Cocoa using the shared scrollbar geometry.
           Cross-link an AppKit fixture and module for both architectures.
-    - [ ] Match the X11 raster and verify AppKit rendering, matched
-          HiDPI captures and native Windows and macOS DAW operation.
+    - [x] Refine the X11 stock scrollbar with agg-go and render captions
+          with FreeType. Across eight matched states, mean RGB error
+          dropped from 6.72–7.68 to 4.36–5.27 channel levels using Nimbus
+          Sans and to 3.65–4.30 using locally available Tahoma. Verify
+          both physical +0.1 semitone edits, fresh Linux REAPER recall
+          and a subsequent +0.2 edit.
+    - [ ] Match X11 caption spacing, subpixel colors and scrollbar edge
+          shades. Verify AppKit and native Windows and macOS DAW operation.
   - [ ] Stk Echo editor parity.
     - [x] Port both 289 × 47 originals to HWND. Verify the edition-specific
           captions and attachment limit and match all client pixels for
@@ -3507,10 +3513,12 @@ original client sizes from the
   - [x] Capture the 524 × 375 ZIP PCM-row editor and the identical
         524 × 366 installer and profiler panels. Verify the real
         `.dyn` chooser, live dimensions, Gain and graph preview.
-  - [ ] Confirm the discontinued editor's reuse permission. Resolve
-        live response replacement, resizing and saved profile identity
-        against the existing initialization-only DSP contract. Port
-        both original forms and their edition-specific import routes.
+  - [x] Identify the January PCM-row ZIP and the later installer and
+        profiler. Keep the accompanying guitar response external.
+  - [ ] Confirm permission for both discontinued forms. Check a generated
+        profile with a deterministic impulse and change the live grid
+        from 32 × 8 to 16 × 4 at fixed gain. Then resolve live response
+        replacement and saved identity for both import routes.
 
 **Spatial (7)**
 
@@ -3518,54 +3526,66 @@ original client sizes from the
   - [x] Match both release descriptors and eight original editor frames.
         Verify the Left and Right click sequence and the original route
         surviving an editor reopen.
-  - [ ] Confirm permission to reuse the original BetabugsAudio form.
-        Compare its MS Sans Serif heading on native Windows and port the
-        exact 368 × 150 editor with the verified checkbox behavior.
+  - [ ] Confirm permission for the original BetabugsAudio form.
+        Verify the first post-reopen Left click on native Windows.
+        The first two clicks use the previous checkbox mark and send
+        stereo then right-only. Match the 368 × 150 editor and heading.
 - [ ] [DualWideBug](../vst3go-plugins/plugins/spatial/dualwidebug/testdata/reference/EDITORS.md)
   - [x] Capture 34 frames across both 206 × 320 editions. Match the exact
         background, width strip and slider assets. Verify the frequency
         slider, width gestures and published Graphics32 warnings.
-  - [ ] Confirm reuse permission for the three BetaBugs assets. Resolve
-        the published dial and retained host-setter behavior on native
-        Windows, then port both edition-specific editors.
+  - [ ] Confirm reuse permission for the three BetaBugs assets. Probe
+        the same published and retained DLLs on native Windows. In Wine
+        the published width stays at zero and the retained build rejects
+        host width writes. Then port both edition-specific editors.
 - [ ] [HRTF 3D](../vst3go-plugins/plugins/spatial/hrtf-3d/testdata/reference/EDITORS.md)
   - [x] Capture 46 frames from all three mapped 307 × 284 editions.
         Verify the orbit, zoom, signed azimuth, 2009 measurement cloud
         and exact mesh and response hashes.
-  - [ ] Confirm reuse permission for the shared head model. Resolve
-        signed-azimuth audio at the host parameter boundary and verify
-        the later retained DLLs. Port the exact views using the existing
-        external response files.
+  - [ ] Confirm reuse permission for the shared Head.3ds model. Compare
+        the native original impulse after a negative-angle drag whose
+        host getter reads zero and after setting 320° via the host.
+        Verify later retained DLLs and keep the response files external.
 - [ ] [PhaseBug](../vst3go-plugins/plugins/spatial/phasebug/testdata/reference/EDITORS.md)
   - [x] Capture both mono and stereo 316 × 309 panels in the installer
         and collection. Verify layout and gesture traces, including the
         stereo detector activation and the mono fading value readout.
+  - [x] Replay Detect off and on twice in the published stereo edition
+        at 44.1 kHz and 4,096 frames. Each mode finishes 40 callbacks
+        in Wine. Detect sends two edits at callback 17 to ±25.826°
+        and changes audio from callback 18.
   - [ ] Confirm reuse permission for Mully's backgrounds, overlays and
-        bubbles. Verify stereo detector audio, state and timed host
-        behavior, then port the exact editor for each layout.
+        bubbles. Verify collection detector recall, other block sizes
+        and native Windows before porting both layouts.
 - [ ] [Spinbug](../vst3go-plugins/plugins/spatial/spinbug/testdata/reference/EDITORS.md)
   - [x] Capture and compare 60 frames from four 454 × 237 editors.
         Verify edition-specific speed dials, Type and Colour selectors
         and program recall. Identify the shared images and font.
-  - [ ] Verify reuse permission for Mully's skin and dial artwork and
-        xpaider's restricted-embedding font. Port the edition-specific
-        editors after the permissions are confirmed.
+  - [ ] Confirm reuse permission for Mully's skin and dial artwork
+        and xpaider's restricted-embedding font. Capture an active
+        DSP transition when Colour goes from 8 to 1 in the archive and
+        8 to 16 in the retained release. Port both edition-specific views.
 - [ ] [Surround to Stereo](../vst3go-plugins/plugins/spatial/surround-to-stereo/testdata/reference/EDITORS.md)
   - [x] Capture the 2005 ITA 148 × 172 speaker schematic and the 2006
         AiXcoustic 300 × 240 room illustration. Verify that both stay
         pixel-identical across click grids and reopen, including Setup 5
         in the 2006 editor. Record the source and exact artwork hashes.
-  - [ ] Confirm reuse permission for both illustrations. Port the
-        edition-specific panels and verify whether any released UI
-        route exposes the original HRTF import dialog.
+  - [x] Identify the hidden 2005 import handler and its 32 × 32 source
+        region. The 2006 picker is unbound, and all five 2006 HRTF
+        resources match the retained external files byte for byte.
+  - [ ] Confirm reuse permission for both illustrations. Check whether
+        native Windows focus, keyboard or changes to original visibility
+        expose the 2005 picker, then port the edition-specific panels.
 - [ ] [Tina-Turner](../vst3go-plugins/plugins/spatial/tina-turner/testdata/reference/EDITORS.md)
   - [x] Capture the April 2005 single-Angle 245 × 269 editor, including
         rotation, idle/active opacity, host automation and reopen.
         Verify the default 0° audio activation on editor attachment.
-  - [ ] Confirm reuse permission for the portrait and striped artwork.
-        Port the April editor and its observed audio behavior. Locate a
-        matching binary for the retained `TINA` form with Punch
-        and resolve the reported January edition.
+  - [x] Verify the April DLL contains both retained single-Angle image
+        payloads. The older `TINA` Punch form is a separate revision.
+  - [ ] Confirm reuse permission for the portrait and stripes. Compare
+        a reopened session activated solely by opening at 0° with an
+        untouched instance while both views are closed. Locate the
+        January DLL and verify the audible Punch edition.
 
 **Synth (1)**
 
@@ -3573,9 +3593,13 @@ original client sizes from the
   - [x] Capture 12 identical 300 × 225 original frames. Trace image
         container clicks and drags to four wavetable reads and identify
         the exact BetaBugs background and masked dial overlay.
-  - [ ] Verify permission to reuse both images. Resolve the original's
-        note preview and MIDI delivery after the Wine render exception.
-        Port the view using the existing external wavetable contract.
+  - [x] Match the external float tables to STK 4.2.0 PCM exactly.
+        Verify the same values from the separately licensed STK 5.0.1
+        sources. In Wine a click reads four tables, emits no host
+        MIDI and faults on the first preview render.
+  - [ ] Verify permission for both BetaBugs images. Trace one click and
+        its first stereo callback in a native Win32 VST2 host with
+        event support. Port using the existing external table contract.
 
 **Hosting (2)**
 
@@ -3583,17 +3607,25 @@ original client sizes from the
   - [x] Identify the released templates and compare native and generic
         Simple Delay children. Capture 23 original states and verify the
         Merger creator's ten-control DLL and layout before its editor fault.
-  - [ ] Provide the hosting and child-state contract in 7.7. Port the
-        template strips, dynamic child placement and generic fallback.
-        Validate each Merger layout and resolve the original editor fault
-        and password-protected Split 661D release.
+  - [x] Verify the retained DAV template units offer MPL 1.1 or
+        FPC-modified LGPL 2.1. Four published creator installers have
+        no separate license page. Child plugins and user-supplied
+        strip art have independent terms.
+  - [ ] Provide the hosting and child-state contract in 7.7. Test
+        the existing ten-control two-delay Merger at effEditOpen
+        in native Win32. Port template strips, child placement and
+        generic fallback. Resolve the protected Split 661D release.
 - [ ] [VST interfaced ASIO-Host](../vst3go-plugins/plugins/hosting/vst-interfaced-asio-host/testdata/reference/EDITORS.md)
   - [x] Capture both layouts across all five originals. Compare the
         identical 251 × 104 pair and identical 332 × 236 trio. Verify
         dummy-driver selection, the memo, short-circuit and reopen.
-  - [ ] Implement the native ASIO transport and device state first.
-        Port both editors and verify the real driver panel,
-        short-circuit buffering and saved DAW session on Windows.
+  - [x] Verify the 2010 and 2011 installer license pages match the
+        archive terms. The retained 332 × 236 form uses stock controls
+        and the underlying Pascal unit has the dual DAV source grant.
+  - [ ] Establish real driver callbacks on native Windows using the
+        February 2010 release. Wine Dummy delivered zero callbacks.
+        Measure a stereo loopback with short circuit toggled, then
+        implement transport, device state and both editors.
 
 **Misc and utility (1)**
 
@@ -3602,9 +3634,10 @@ original client sizes from the
         controls, including in REAPER under Wine. The five later binaries
         fault in effOpen. Both custom DLLs contain the authorized 192 × 192
         stitched dial. Verify the current VST3 keeps the early host panel.
-  - [ ] Run a later custom build on native Windows or reproducibly build the
-        retained source. Verify its live editor, DSP and state before adding
-        the matching edition and porting its controls.
+  - [ ] Run the retained custom Win32 build through effOpen and
+        effEditOpen on native Windows. If it attaches, drag across
+        the phase wrap and verify state after reopening. Then confirm
+        DSP and edition mapping before porting the licensed dial.
 
 #### 7.8.6 Host-panel editions
 
