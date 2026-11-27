@@ -1294,8 +1294,10 @@ parameters, programs, original editor references and audio comparisons in
         Verify independent Left and Right editor controls, zero latency,
         and 36 sample-exact audible captures. Reopen all four routing
         states in Linux REAPER, pass SDK checks and cross-build Windows x64.
-  - [ ] Locate the original Pascal entry point and verify native editor
-        and physical Windows and macOS host behavior. Original float32
+  - [x] Match both 368 × 150 release descriptors and eight editor captures.
+        Verify the one-click lag between each check mark and audio routing.
+  - [ ] Locate the original Pascal entry point, confirm form permission
+        and verify the exact native editor in Phase 7.8. Original float32
         replacing and double callbacks leave the probed buffers untouched.
 - [ ] [DualWideBug](../vst3go-plugins/plugins/spatial/dualwidebug/README.md)
   - [x] Port the published and retained FIRs with respective 27- and
@@ -2786,9 +2788,13 @@ original client sizes from the
 
 **Spatial (9)**
 
-- [ ] [Digital Crosstalk Cancellator (DCC)](../vst3go-plugins/plugins/spatial/digital-crosstalk-cancellator-dcc/README.md):
-      port the 368 × 150 editor. Compare both release descriptors and the
-      independent Left and Right controls.
+- [ ] [Digital Crosstalk Cancellator (DCC)](../vst3go-plugins/plugins/spatial/digital-crosstalk-cancellator-dcc/testdata/reference/EDITORS.md)
+  - [x] Match both release descriptors and eight original editor frames.
+        Verify the Left and Right click sequence and the original route
+        surviving an editor reopen.
+  - [ ] Confirm permission to reuse the original BetabugsAudio form.
+        Compare its MS Sans Serif heading on native Windows and port the
+        exact 368 × 150 editor with the verified checkbox behavior.
 - [ ] [DualWideBug](../vst3go-plugins/plugins/spatial/dualwidebug/README.md):
       port the 206 × 320 editor of both originals.
 - [ ] [HRTF 3D](../vst3go-plugins/plugins/spatial/hrtf-3d/README.md): port the
