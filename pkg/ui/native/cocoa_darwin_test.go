@@ -507,6 +507,36 @@ func TestCocoaPopupMenuClosedDuringTracking(t *testing.T) {
 	})
 }
 
+func TestCocoaCancelMenu(t *testing.T) {
+	setupCocoaTest(t)
+	onMain(func() {
+		h := newTestHost()
+		defer h.close()
+		h.window.Send(selOrderFront, objc.ID(0))
+		w, err := Open(NSView, uintptr(h.parent), Options{Size: Size{100, 100}, Handler: h.handler})
+		if err != nil {
+			t.Errorf("Open: %v", err)
+			return
+		}
+		defer w.Close()
+		w.CancelMenu() // no menu open
+		var stop func()
+		stop, err = uitimer.Start(200*time.Millisecond, func() {
+			stop()
+			w.CancelMenu()
+		})
+		if err != nil {
+			t.Errorf("uitimer: %v", err)
+			return
+		}
+		id, err := w.PopupMenu([]MenuItem{{ID: 7, Label: "&Seven"}, {ID: 8, Label: "E&ight"}}, image.Pt(10, 10))
+		stop()
+		if id != -1 || err != nil || !w.Alive() {
+			t.Errorf("cancelled menu: %d, %v, alive %v", id, err, w.Alive())
+		}
+	})
+}
+
 func TestCocoaUITimer(t *testing.T) {
 	setupCocoaTest(t)
 	onMain(func() {

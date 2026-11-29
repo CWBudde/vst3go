@@ -85,7 +85,10 @@ const (
 
 // MenuItem is one entry of a native popup menu.
 type MenuItem struct {
-	ID        int
+	ID int
+	// Label may mark a mnemonic with "&" as on Windows ("&Open"; "&&" is a
+	// literal ampersand). macOS shows the letter as the item's key
+	// equivalent, without modifiers.
 	Label     string
 	Checked   bool
 	Disabled  bool
@@ -143,6 +146,7 @@ type backend interface {
 	requestClipboardText()
 	openPopup(owner *Window, o PopupOptions) (*Window, error)
 	popupMenu(items []MenuItem, at image.Point) (int, error)
+	cancelMenu()
 	alert(title, text string) error
 	openFile(FileDialog) (string, bool, error)
 	alive() bool
@@ -332,6 +336,14 @@ func (w *Window) PopupMenu(items []MenuItem, at image.Point) (int, error) {
 		return -1, ErrClosed
 	}
 	return w.backend.popupMenu(items, at)
+}
+
+// CancelMenu closes a PopupMenu this window has open, which then returns -1.
+// It does nothing when no menu is open.
+func (w *Window) CancelMenu() {
+	if !w.closed {
+		w.backend.cancelMenu()
+	}
 }
 
 // Alert shows a modal message box. X11 returns ErrUnsupported.

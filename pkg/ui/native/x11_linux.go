@@ -687,8 +687,10 @@ func (x *x11Window) openPopup(owner *Window, o PopupOptions) (*Window, error) {
 }
 
 func (x *x11Window) popupMenu([]MenuItem, image.Point) (int, error) { return -1, ErrUnsupported }
-func (x *x11Window) alert(string, string) error                     { return ErrUnsupported }
-func (x *x11Window) openFile(FileDialog) (string, bool, error)      { return "", false, ErrUnsupported }
+
+func (x *x11Window) cancelMenu()                               {}
+func (x *x11Window) alert(string, string) error                { return ErrUnsupported }
+func (x *x11Window) openFile(FileDialog) (string, bool, error) { return "", false, ErrUnsupported }
 
 func (x *x11Window) alive() bool {
 	if x.dead {

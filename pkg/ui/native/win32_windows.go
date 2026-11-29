@@ -55,6 +55,7 @@ type win32Window struct {
 	presenting bool // our own UpdateWindow paints without EventExpose
 	releasing  bool // our own ReleaseCapture loses capture without event
 	tracking   bool // TME_LEAVE is armed
+	menuOpen   bool // TrackPopupMenuEx is running
 	lastMove   [2]uintptr
 	moved      bool
 	cursor     Cursor
@@ -706,8 +707,10 @@ func (x *win32Window) popupMenu(items []MenuItem, at image.Point) (int, error) {
 	defer procDestroyMenu.Call(menu) // destroys the submenus too
 	pt := win32Pt{int32(at.X), int32(at.Y)}
 	procClientToScreen.Call(x.hwnd, uintptr(unsafe.Pointer(&pt)))
+	x.menuOpen = true
 	r, _, _ := procTrackPopupMenuEx.Call(menu, tpmReturnCmd|tpmRightButton|tpmNoNotify,
 		uintptr(pt.X), uintptr(pt.Y), x.hwnd, 0)
+	x.menuOpen = false
 	if x.w.closed || x.gone() {
 		return -1, ErrClosed
 	}
@@ -715,6 +718,13 @@ func (x *win32Window) popupMenu(items []MenuItem, at image.Point) (int, error) {
 		return -1, nil
 	}
 	return ids[r], nil
+}
+
+// cancelMenu ends the thread's active menu, which is ours while menuOpen.
+func (x *win32Window) cancelMenu() {
+	if x.menuOpen {
+		procEndMenu.Call()
+	}
 }
 
 func (x *win32Window) alert(title, text string) error {

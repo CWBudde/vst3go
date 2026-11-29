@@ -350,6 +350,7 @@ var (
 	selSetState         = objc.RegisterName("setState:")
 	selSetEnabled       = objc.RegisterName("setEnabled:")
 	selSetSubmenu       = objc.RegisterName("setSubmenu:")
+	selSetKeyEquivMask  = objc.RegisterName("setKeyEquivalentModifierMask:")
 	selPopUpMenu        = objc.RegisterName("popUpMenuPositioningItem:atLocation:inView:")
 	selCancelTracking   = objc.RegisterName("cancelTracking")
 	selSetMessageText   = objc.RegisterName("setMessageText:")

@@ -220,6 +220,29 @@ func cocoaFileTypes(filters []FileFilter) []string {
 
 // cocoaMenuCommands flattens menu items depth-first into the IDs the menu
 // item tags index.
+// cocoaMenuLabel turns a Windows-style label into an NSMenuItem title and
+// key equivalent: the letter after the first single "&", lowercased, as
+// the cgo editors did. "&&" is a literal ampersand.
+func cocoaMenuLabel(label string) (title, key string) {
+	var b strings.Builder
+	for i := 0; i < len(label); i++ {
+		if label[i] != '&' {
+			b.WriteByte(label[i])
+			continue
+		}
+		if i+1 < len(label) && label[i+1] == '&' {
+			b.WriteByte('&')
+			i++
+			continue
+		}
+		if key == "" && i+1 < len(label) {
+			r, _ := utf8.DecodeRuneInString(label[i+1:])
+			key = strings.ToLower(string(r))
+		}
+	}
+	return b.String(), key
+}
+
 func cocoaMenuCommands(items []MenuItem, out []int) []int {
 	for _, it := range items {
 		switch {

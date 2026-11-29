@@ -158,6 +158,17 @@ func TestCocoaFileTypes(t *testing.T) {
 	}
 }
 
+func TestCocoaMenuLabel(t *testing.T) {
+	for _, c := range []struct{ in, title, key string }{
+		{"Seven", "Seven", ""}, {"&Open", "Open", "o"}, {"Save &As", "Save As", "a"},
+		{"Fish && &Chips", "Fish & Chips", "c"}, {"&A &B", "A B", "a"}, {"End&", "End", ""},
+	} {
+		if title, key := cocoaMenuLabel(c.in); title != c.title || key != c.key {
+			t.Errorf("cocoaMenuLabel(%q) = %q, %q; want %q, %q", c.in, title, key, c.title, c.key)
+		}
+	}
+}
+
 func TestCocoaMenuCommands(t *testing.T) {
 	items := []MenuItem{
 		{ID: 10, Label: "A"},

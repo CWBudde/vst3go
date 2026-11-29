@@ -25,7 +25,6 @@ var (
 	procGetWindow              = user32.NewProc("GetWindow")
 	procSetCursorPos           = user32.NewProc("SetCursorPos")
 	procMouseEvent             = user32.NewProc("mouse_event")
-	procEndMenu                = user32.NewProc("EndMenu")
 	procFindWindowW            = user32.NewProc("FindWindowW")
 	procGetFocus               = user32.NewProc("GetFocus")
 	procCreateCompatibleDC     = gdi32.NewProc("CreateCompatibleDC")
@@ -567,6 +566,13 @@ func TestWin32MenuAlertDialog(t *testing.T) {
 	stop()
 	if id != -1 || err != nil {
 		t.Fatalf("dismissed menu = %d, %v", id, err)
+	}
+	w.CancelMenu() // no menu open: nothing to end
+	stop = later(func() bool { w.CancelMenu(); return true })
+	id, err = w.PopupMenu(items, image.Pt(5, 5))
+	stop()
+	if id != -1 || err != nil || !w.Alive() {
+		t.Fatalf("cancelled menu = %d, %v, alive %v", id, err, w.Alive())
 	}
 
 	stop = later(func() bool { title := utf16Ptr("vst3go alert"); return closeDialog(title) })

@@ -818,6 +818,13 @@ func (c *cocoaWindow) popupMenu(items []MenuItem, at image.Point) (int, error) {
 	return ids[c.choice], nil
 }
 
+func (c *cocoaWindow) cancelMenu() {
+	if c.menu != 0 && !c.dead {
+		defer cocoaPool()()
+		c.menu.Send(selCancelTracking)
+	}
+}
+
 func (c *cocoaWindow) buildMenu(items []MenuItem, next *int) objc.ID {
 	menu := cocoaAlloc(clsNSMenu).Send(selInitWithTitle, cocoaString(""))
 	menu.Send(selSetAutoenables, false)
@@ -830,7 +837,11 @@ func (c *cocoaWindow) buildMenu(items []MenuItem, next *int) objc.ID {
 		if len(it.Items) > 0 {
 			action = 0
 		}
-		item := cocoaAlloc(clsNSMenuItem).Send(selInitMenuItem, cocoaString(it.Label), action, cocoaString(""))
+		title, key := cocoaMenuLabel(it.Label)
+		item := cocoaAlloc(clsNSMenuItem).Send(selInitMenuItem, cocoaString(title), action, cocoaString(key))
+		if key != "" {
+			item.Send(selSetKeyEquivMask, uint64(0))
+		}
 		if len(it.Items) > 0 {
 			sub := c.buildMenu(it.Items, next)
 			item.Send(selSetSubmenu, sub)
