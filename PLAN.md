@@ -3785,7 +3785,9 @@ that each editor is Go only. Hosted third-party code stays C:
       the Wine HWND captures.
 - [x] Migrate Lightweight Gate onto `editorkit` and delete its editor C.
       X11 and Wine HWND frames and gesture traces are byte-identical to the
-      previous editors for dial drag, angle drag and Ctrl reset.
+      previous editors for dial drag, angle drag and Ctrl reset, and so are
+      all 54 Retina Cocoa captures and the edit trace of
+      `editor-cocoa-host.m` on an arm64 Mac.
 - [ ] Migrate Simple Gate (Win32 stock controls) and Freeverb (popup preset
       menu and about box on every platform) the same way.
 - [ ] Render text in Go instead of FreeType, fontconfig, Xft, core X fonts,

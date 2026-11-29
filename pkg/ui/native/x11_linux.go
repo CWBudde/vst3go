@@ -67,8 +67,10 @@ type x11Window struct {
 	pasteTarget    xproto.Atom
 }
 
+const backendPlatform = X11
+
 func openBackend(w *Window, platform Platform, parent uintptr, o Options) (backend, error) {
-	if platform != X11 {
+	if platform != backendPlatform {
 		return nil, ErrUnsupported
 	}
 	conn, err := xgb.NewConn()

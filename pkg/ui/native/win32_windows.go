@@ -61,8 +61,10 @@ type win32Window struct {
 	chars      win32Chars
 }
 
+const backendPlatform = HWND
+
 func openBackend(w *Window, platform Platform, parent uintptr, o Options) (backend, error) {
-	if platform != HWND {
+	if platform != backendPlatform {
 		return nil, ErrUnsupported
 	}
 	if r, _, _ := procIsWindow.Call(parent); r == 0 {

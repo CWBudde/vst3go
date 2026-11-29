@@ -150,6 +150,10 @@ type backend interface {
 	close()
 }
 
+// Supports reports whether Open can handle platform in this build: X11 on
+// Linux, HWND on Windows and NSView on macOS.
+func Supports(platform Platform) bool { return platform != "" && platform == backendPlatform }
+
 // Open creates a child of parent. It returns ErrUnsupported for a platform
 // this build does not handle and ErrParentGone if parent no longer exists.
 func Open(platform Platform, parent uintptr, o Options) (*Window, error) {

@@ -94,8 +94,10 @@ type cocoaWindow struct {
 	passEvent  objc.ID
 }
 
+const backendPlatform = NSView
+
 func openBackend(w *Window, platform Platform, parent uintptr, o Options) (backend, error) {
-	if platform != NSView {
+	if platform != backendPlatform {
 		return nil, ErrUnsupported
 	}
 	if err := cocoaLoad(); err != nil {

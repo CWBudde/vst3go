@@ -48,7 +48,8 @@ type HostKeys interface {
 
 // Options configures the view.
 type Options struct {
-	// Platforms restricts the supported parents; empty means all.
+	// Platforms restricts the supported parents; empty means the one
+	// pkg/ui/native handles on this OS.
 	Platforms []plugin.EditorPlatform
 	Title     string
 	Input     native.InputMask
@@ -62,15 +63,21 @@ type Options struct {
 	// Constrain makes the view resizable by the host. It adjusts a
 	// proposed size; nil keeps the size fixed at the scaled logical size.
 	Constrain func(plugin.EditorSize) plugin.EditorSize
+	// BackingResolution paints frames in the window's device pixels, which
+	// differ from host units on Retina displays. By default frames have the
+	// window's size in host units and macOS magnifies them nearest-neighbour,
+	// as the original editors' AppKit views did.
+	BackingResolution bool
 }
 
 // Frame is the target of one Paint.
 type Frame struct {
-	// RGBA has the window's backing size in device pixels and is reused
-	// between frames; paint every pixel.
+	// RGBA has the window's size in host units, or in device pixels with
+	// Options.BackingResolution. It is reused between frames; paint every
+	// pixel.
 	RGBA *image.RGBA
-	// Logical is Content's design size; Scale maps logical units to
-	// device pixels horizontally and vertically.
+	// Logical is Content's design size; Scale maps logical units to RGBA
+	// pixels horizontally and vertically.
 	Logical        plugin.EditorSize
 	ScaleX, ScaleY float64
 }
@@ -186,8 +193,11 @@ func (r *resizableView) ConstrainSize(s plugin.EditorSize) plugin.EditorSize {
 }
 
 func (v *view) SupportsPlatform(p plugin.EditorPlatform) bool {
+	if !native.Supports(native.Platform(p)) {
+		return false
+	}
 	if len(v.opts.Platforms) == 0 {
-		return p == plugin.EditorX11EmbedWindowID || p == plugin.EditorHWND || p == plugin.EditorNSView
+		return true
 	}
 	for _, q := range v.opts.Platforms {
 		if q == p {
@@ -406,6 +416,10 @@ func (v *view) flush() {
 	}
 	v.dirty = false
 	px := v.win.BackingSize()
+	if !v.opts.BackingResolution {
+		size := v.win.Size()
+		px = image.Pt(int(size.Width), int(size.Height))
+	}
 	if px.X <= 0 || px.Y <= 0 {
 		return
 	}
