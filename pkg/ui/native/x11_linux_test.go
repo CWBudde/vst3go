@@ -81,6 +81,34 @@ func testPattern(w, h int) *image.RGBA {
 	return img
 }
 
+// TestX11PumpReadsSentEvents checks that one Pump handles every event the
+// server sent before it, without waiting for xgb's reader goroutine: hosts
+// send input and then fire the timer once.
+func TestX11PumpReadsSentEvents(t *testing.T) {
+	h := newX11Host(t)
+	presses := 0
+	w, err := Open(X11, uintptr(h.parent), Options{Size: Size{50, 50}, Handler: func(_ *Window, e Event) bool {
+		if e.Kind == EventPointerDown {
+			presses++
+		}
+		return true
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	child := xproto.Window(w.Native())
+	for i := range 200 {
+		ev := xproto.ButtonPressEvent{Detail: 1, Root: h.screen.Root, Event: child, EventX: 5, EventY: 5, SameScreen: true}
+		xproto.SendEvent(h.conn, false, child, xproto.EventMaskButtonPress, string(ev.Bytes()))
+		roundTrip(h.conn)
+		w.Pump(64)
+		if presses != i+1 {
+			t.Fatalf("after %d sent presses Pump handled %d", i+1, presses)
+		}
+	}
+}
+
 func TestX11ChildPresentAndEvents(t *testing.T) {
 	h := newX11Host(t)
 	var events []Event

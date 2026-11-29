@@ -304,6 +304,11 @@ func (x *x11Window) pump(limit int) int {
 	if x.popup {
 		return 0
 	}
+	// xgb reads the socket on its own goroutine, so an event the server has
+	// already sent may not be queued yet. A round trip queues everything
+	// sent before its reply, as Xlib's XPending would have read it: a host
+	// that sends events and then fires the timer sees them handled.
+	_, _ = xproto.GetInputFocus(x.d.conn).Reply()
 	n := 0
 	for n < limit {
 		ev, err := x.d.conn.PollForEvent()
