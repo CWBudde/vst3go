@@ -88,7 +88,7 @@ func GainParameter(id uint32, name string) *Builder {
 			if v <= -80 {
 				return displaySilence
 			}
-			return fmt.Sprintf("%.1f dB", v)
+			return formatDecibels(v)
 		}, DecibelParser) // "-∞" yields SilenceDB, which Normalize clamps to Min
 }
 

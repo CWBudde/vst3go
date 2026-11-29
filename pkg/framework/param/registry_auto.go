@@ -246,7 +246,7 @@ func (r *AutoRegistry) RegisterCompressorControls() error {
 		Add(New(0, "Knee").
 			Range(0, 10).
 			Default(2).
-			Formatter(func(v float64) string { return fmt.Sprintf("%.1f dB", v) }, nil).
+			Formatter(formatDecibels, nil).
 			Build()).
 		Add(Choice(0, "Auto Gain", []ChoiceOption{
 			{Value: 0, Name: displayOff},

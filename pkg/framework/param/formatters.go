@@ -61,6 +61,16 @@ func DecibelFormatter(db float64) string {
 	if db <= DecibelDisplayFloor {
 		return displaySilence
 	}
+	return formatDecibels(db)
+}
+
+// formatDecibels prints db with one decimal. Denormalising can leave a tiny
+// negative residue (arm64 fuses the multiply-add), which must not print as
+// "-0.0 dB".
+func formatDecibels(db float64) string {
+	if db = math.Round(db*10) / 10; db == 0 {
+		db = 0
+	}
 	return fmt.Sprintf("%.1f dB", db)
 }
 
