@@ -89,19 +89,30 @@ func xParent(t *testing.T) (*xgb.Conn, xproto.Window, *xproto.ScreenInfo) {
 	t.Cleanup(conn.Close)
 	screen := xproto.Setup(conn).DefaultScreen(conn)
 	parent, _ := xproto.NewWindowId(conn)
-	xproto.CreateWindow(conn, 0, parent, screen.Root, 0, 0, 400, 300, 0, xproto.WindowClassInputOutput, 0, 0, nil)
+	// Keep clear of the native package's test windows (x < 410): Xvfb has
+	// no backing store, so an overlapped child reads back black. Packages
+	// that inject XTEST input still need go test -p 1.
+	xproto.CreateWindow(conn, 0, parent, screen.Root, 450, 10, 400, 300, 0, xproto.WindowClassInputOutput, 0, 0, nil)
 	xproto.MapWindow(conn, parent)
 	_, _ = xproto.GetInputFocus(conn).Reply()
 	return conn, parent, screen
 }
 
-func pixel(t *testing.T, conn *xgb.Conn, win xproto.Window, x, y int16) color.RGBA {
+// pixel reads one pixel, waiting up to a second for it to have red level
+// want: the view's frame travels over its own X connection.
+func pixel(t *testing.T, conn *xgb.Conn, win xproto.Window, x, y int16, want uint8) color.RGBA {
 	t.Helper()
-	img, err := xproto.GetImage(conn, xproto.ImageFormatZPixmap, xproto.Drawable(win), x, y, 1, 1, ^uint32(0)).Reply()
-	if err != nil || len(img.Data) < 3 {
-		t.Fatalf("GetImage: %v", err)
+	var c color.RGBA
+	for deadline := time.Now().Add(time.Second); ; time.Sleep(5 * time.Millisecond) {
+		img, err := xproto.GetImage(conn, xproto.ImageFormatZPixmap, xproto.Drawable(win), x, y, 1, 1, ^uint32(0)).Reply()
+		if err != nil || len(img.Data) < 3 {
+			t.Fatalf("GetImage: %v", err)
+		}
+		c = color.RGBA{img.Data[2], img.Data[1], img.Data[0], 255}
+		if c.R == want || time.Now().After(deadline) {
+			return c
+		}
 	}
-	return color.RGBA{img.Data[2], img.Data[1], img.Data[0], 255}
 }
 
 func TestKitLifecycleOnX11(t *testing.T) {
@@ -135,9 +146,7 @@ func TestKitLifecycleOnX11(t *testing.T) {
 	if geom.Width != 200 || geom.Height != 100 {
 		t.Fatalf("child %dx%d", geom.Width, geom.Height)
 	}
-	_, _ = xproto.GetInputFocus(conn).Reply()
-	time.Sleep(20 * time.Millisecond)
-	if c := pixel(t, conn, child, 150, 80); c.R != 40 {
+	if c := pixel(t, conn, child, 150, 80, 40); c.R != 40 {
 		t.Fatalf("first frame %v", c)
 	}
 
@@ -161,8 +170,7 @@ func TestKitLifecycleOnX11(t *testing.T) {
 	if down.X != 50 || down.Y != 25 {
 		t.Fatalf("logical press at %v,%v", down.X, down.Y)
 	}
-	time.Sleep(20 * time.Millisecond)
-	if c := pixel(t, conn, child, 10, 10); c.R != 200 {
+	if c := pixel(t, conn, child, 10, 10, 200); c.R != 200 {
 		t.Fatalf("repaint %v", c)
 	}
 

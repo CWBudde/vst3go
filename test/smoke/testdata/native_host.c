@@ -34,14 +34,12 @@
 
 extern struct Steinberg_IPluginFactory* GetPluginFactory(void);
 
+#ifndef _WIN32
 static void sleep_ms(int ms) {
-#ifdef _WIN32
-    Sleep(ms);
-#else
     struct timespec ts = {0, ms * 1000000L};
     nanosleep(&ts, NULL);
-#endif
 }
+#endif
 
 // --- Linux run loop: one timer slot is enough for editorkit.
 typedef struct {
@@ -84,6 +82,7 @@ static Steinberg_Linux_IRunLoopVtbl loop_vtable = {
     .registerTimer = loop_register, .unregisterTimer = loop_unregister,
 };
 
+#ifndef _WIN32
 static void loop_tick(HostLoop* loop) {
     for (int i = 0; i < 4; i++) {
         Steinberg_Linux_ITimerHandler* timer = loop->timers[i];
@@ -94,6 +93,7 @@ static void loop_tick(HostLoop* loop) {
         }
     }
 }
+#endif
 
 // --- Frame: resizes synchronously and offers the run loop on Linux only.
 typedef struct {
