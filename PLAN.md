@@ -3791,8 +3791,8 @@ Objective-C, not even for one platform.
 #### 7.8.8 Editor C removal
 
 Every editor becomes Go only (see [7.8](#78-original-editor-parity)). The
-companion's editors still carry about 49,300 lines of C and Objective-C in
-443 files outside `testdata`: 88 plugins plus `internal/convoeditor`,
+companion's editors still carry about 49,100 lines of C and Objective-C in
+441 files outside `testdata`: 88 plugins plus `internal/convoeditor`,
 `internal/fixedpanel` and `internal/winstockscroll`. They cover windows,
 presentation, input, text and native controls. Move them onto
 `pkg/ui/native` and `editorkit` so that each editor is a single Go editor
@@ -3808,7 +3808,7 @@ must be an old bug or a documented approximation in the product's
 
 - [x] Add `scripts/check-editor-c.sh` to the companion with an allow-list of
       the remaining editor C files, run it in CI and only ever shrink the list.
-      443 files remain (2026-11-29).
+      441 files remain (2026-11-29).
 - [x] Port `internal/davpanel`'s X11 window and drawn menu. Lightweight Gate
       and SubBoost give byte-identical X11 captures and gesture traces with the
       old C and the new Go path.
@@ -3836,38 +3836,37 @@ must be an old bug or a documented approximation in the product's
 
 Shared building blocks, needed before most of the plugins below:
 
-- [ ] Migrate Simple Gate (Win32 stock controls) the same way, as the pilot
-      for `internal/winstock`. (2026-11-29) — partial: the X11 and Cocoa
-      editors are one Go `editorkit` view that repeats each former drawing:
-      X wide-line arrows, a sampled core Helvetica at 6 to 88 pixels and the
-      palette through the new `native.Window.AllocColor` (the server's
-      `AllocColor`, which rounds differently from the frame conversion at
-      depth 16), and on macOS parts rendered from the former AppKit drawing
-      on a Mac. All 120 X11 frames at content scales 0.5 to 8 and the edit
-      trace are byte-identical to the C editor under Xvfb at depth 24 and 16,
-      and so are the 22 Retina frames and the trace of the new
-      `editor-cocoa-host.m` on an arm64 Mac. Remaining: the Windows editor,
-      still the stock-control C. Wine 11 draws the stock SCROLLBAR through
-      uxtheme (alpha-blended parts, hot and pressed states), and the focused
-      scrollbar's gray caret leaves XOR copies at earlier thumb positions,
-      so a byte-exact Go-drawn copy has to emulate that repaint order.
-      Decide between creating the stock controls from Go (x/sys/windows, no
-      C) and the Go-drawn emulation. The rewritten `editor-win-probe.c`
-      records 144 parity frames and the trace under Wine; an unused Wine
-      sampler for the themed parts is kept outside the repository.
-- [ ] Fix Simple Gate's processor tests on arm64 macOS:
-      `TestEditorThresholdFollowsEditionAndParameter` and
-      `TestZIPThresholdAliasSurvivesState` fail with Go 1.27.1 on an arm64
-      Mac, before and after the editor migration; Linux passes. CI does not
-      run this package on macOS.
+- [x] Migrate Simple Gate (Win32 stock controls) the same way, as the pilot
+      for `internal/winstock`. (2026-11-29) — the X11 and Cocoa editors are
+      one Go `editorkit` view that repeats each former drawing: X wide-line
+      arrows, a sampled core Helvetica at 6 to 88 pixels and the palette
+      through the new `native.Window.AllocColor` (the server's `AllocColor`,
+      which rounds differently from the frame conversion at depth 16), and
+      on macOS parts rendered from the former AppKit drawing on a Mac. The
+      Windows editor creates the same stock STATIC and SCROLLBAR controls
+      from Go through the new companion `internal/winstock` (x/sys/windows,
+      tested under Wine), so Windows and Wine draw them as before. All 120
+      X11 frames at content scales 0.5 to 8 and the edit trace are
+      byte-identical to the C editor under Xvfb at depth 24 and 16, so are
+      the 22 Retina frames and the trace of the new `editor-cocoa-host.m` on
+      an arm64 Mac, and so are the 144 frames and the trace of the rewritten
+      `editor-win-probe.c` under Wine 11.
+- [x] Fix Simple Gate's processor tests on arm64 macOS. (2026-11-29) —
+      `param.Parameter.Denormalize` let arm64 fuse `Min+n*(Max-Min)` into an
+      FMA, so the 0 dB default of a -96 to 1 range read back as 3.6e-15
+      there. The product is now rounded first, as on amd64; a new param test
+      fails on an arm64 Mac without the fix. The companion's macOS and
+      Windows CI step now runs Simple Gate's tests.
 - [ ] Render text in Go instead of FreeType, fontconfig, Xft, core X fonts,
       CoreText and GDI: Wine-sampled glyph masks where the original used
       Tahoma or MS Sans Serif, a Go sfnt rasteriser otherwise. About 19
       plugins carry `editor_fonts_*` and 8 `editor_text_*` files; 54 X11 C
       files use Xft, FreeType or core fonts.
-- [ ] Replace Win32 stock controls (SCROLLBAR, EDIT, COMBOBOX, BUTTON in 23
-      files) with Go-drawn controls from a companion `internal/winstock`
-      sampled under Wine, plus a Go text field.
+- [ ] Replace the C for Win32 stock controls (SCROLLBAR, EDIT, COMBOBOX,
+      BUTTON in 23 files) by creating the same controls from Go through the
+      companion's `internal/winstock`, as Simple Gate does (decided
+      2026-11-29: Wine 11 draws them through uxtheme, which a Go-drawn copy
+      would have to emulate).
 - [ ] Replace the AppKit controls (NSTextField, NSPopUpButton, NSTextView,
       NSButton in 21 files) with Go-drawn ones.
 - [ ] Move the 13 `TrackPopupMenu` users to `native.PopupMenu` or a drawn
