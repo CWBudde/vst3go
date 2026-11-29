@@ -344,12 +344,17 @@ there and reusable DSP in the sibling `algo-*` libraries.
         destroyed-parent tests under Xvfb at depths 24 and 16.
   - [x] `editorkit` with lifecycle, scaling and reentrancy tests, and a
         c-shared smoke fixture driven by `test/smoke/testdata/native_host.c`.
-  - [ ] Windows backend over `golang.org/x/sys/windows`, tested under Wine
-        and in the Windows plugin-smoke job.
-  - [ ] macOS backend over purego and the Objective-C runtime, tested on
-        arm64 and amd64 Macs.
-  - [ ] Run the native smoke test in CI on Linux (Xvfb), Windows and macOS,
-        and cross-vet `pkg/ui` for every GOOS/GOARCH.
+  - [x] Windows backend over `golang.org/x/sys/windows`. Its integration
+        tests and the native smoke sequence pass under Wine 11.
+  - [ ] Confirm the Windows backend and smoke test on the `windows-latest`
+        CI runners.
+  - [ ] macOS backend over purego and the Objective-C runtime: written,
+        unit-tested helpers, vets for arm64 and amd64, amd64 struct ABI
+        checked against a C stub. Run `cocoa_darwin_test.go` on arm64 and
+        amd64 Macs (the `macos-latest` build job runs it).
+  - [x] Run `pkg/ui` under Xvfb at depth 24 and 16, the native smoke test
+        under Xvfb and on Windows, and cross-vet the backends in CI.
+  - [ ] Add a macOS native smoke host once the AppKit backend has run.
 
 ### 6.2 Processing and host contracts
 
@@ -3776,8 +3781,11 @@ that each editor is Go only. Hosted third-party code stays C:
 - [ ] Give the davpanel editors a Windows path through `davpanel` instead of
       per-plugin `editor_win_windows.c`, where the X11 raster already equals
       the Wine HWND captures.
-- [ ] Migrate Lightweight Gate, Simple Gate and Freeverb end to end onto
-      `editorkit` and delete all their editor C.
+- [x] Migrate Lightweight Gate onto `editorkit` and delete its editor C.
+      X11 and Wine HWND frames and gesture traces are byte-identical to the
+      previous editors for dial drag, angle drag and Ctrl reset.
+- [ ] Migrate Simple Gate (Win32 stock controls) and Freeverb (popup preset
+      menu and about box on every platform) the same way.
 - [ ] Render text in Go instead of FreeType, fontconfig, Xft, core X fonts,
       CoreText and GDI: Wine-sampled glyph masks where the original used
       Tahoma or MS Sans Serif, a Go sfnt rasteriser otherwise. About 19
