@@ -12,6 +12,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/cwbudde/vst3go/pkg/ui/uitimer"
 	"github.com/cwbudde/vst3go/pkg/vst3"
 )
 
@@ -37,7 +38,13 @@ type editorViewBridge struct {
 	native     unsafe.Pointer
 	rect       C.struct_Steinberg_ViewRect
 	attachment editorAttachment
-	timers     map[unsafe.Pointer]cgo.Handle
+	timers     map[*editorTimer]struct{}
+}
+
+// editorTimer is one running view timer, from the host's IRunLoop or, where
+// the frame has none, from the platform's UI timer.
+type editorTimer struct {
+	stop func()
 }
 
 func editorFromHandle(id C.uintptr_t) *editorViewBridge {
@@ -224,31 +231,41 @@ func (v *editorViewBridge) startTimer(interval time.Duration, tick func()) (func
 	if interval%time.Millisecond != 0 {
 		milliseconds++
 	}
+	timer := &editorTimer{}
 	handle := cgo.NewHandle(tick)
-	timer := C.startPlugViewTimer(v.native, C.uintptr_t(handle), C.Steinberg_Linux_TimerInterval(milliseconds))
-	if timer == nil {
+	if native := C.startPlugViewTimer(v.native, C.uintptr_t(handle), C.Steinberg_Linux_TimerInterval(milliseconds)); native != nil {
+		timer.stop = func() {
+			C.stopPlugViewTimer(native)
+			handle.Delete()
+		}
+	} else {
 		handle.Delete()
-		return nil, vst3.ErrNotImplemented
+		// Windows and macOS hosts have no IRunLoop; their UI thread runs
+		// the platform's own message loop.
+		stop, err := uitimer.Start(time.Duration(milliseconds)*time.Millisecond, tick)
+		if err != nil {
+			return nil, vst3.ErrNotImplemented
+		}
+		timer.stop = stop
 	}
 	if v.timers == nil {
-		v.timers = make(map[unsafe.Pointer]cgo.Handle)
+		v.timers = make(map[*editorTimer]struct{})
 	}
-	v.timers[timer] = handle
-	return func() { v.stopTimer(timer, handle) }, nil
+	v.timers[timer] = struct{}{}
+	return func() { v.stopTimer(timer) }, nil
 }
 
-func (v *editorViewBridge) stopTimer(timer unsafe.Pointer, handle cgo.Handle) {
-	if v.timers[timer] != handle {
+func (v *editorViewBridge) stopTimer(timer *editorTimer) {
+	if _, ok := v.timers[timer]; !ok {
 		return
 	}
 	delete(v.timers, timer)
-	C.stopPlugViewTimer(timer)
-	handle.Delete()
+	timer.stop()
 }
 
 func (v *editorViewBridge) stopTimers() {
-	for timer, handle := range v.timers {
-		v.stopTimer(timer, handle)
+	for timer := range v.timers {
+		v.stopTimer(timer)
 	}
 }
 

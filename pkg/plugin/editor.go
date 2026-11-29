@@ -53,11 +53,13 @@ func (c EditorContext) RequestResize(size EditorSize) error {
 	return c.resize(size)
 }
 
-// StartTimer schedules a periodic callback on the host UI thread via the
-// attached frame's Linux IRunLoop. Start it during or after Attach. The
-// returned stop function can be called repeatedly, including by the callback
-// itself. Removing or destroying the view stops all its timers. Hosts that
-// do not offer a run loop return ErrNotImplemented.
+// StartTimer schedules a periodic callback on the host UI thread. It uses the
+// attached frame's Linux IRunLoop when the host offers one, and otherwise the
+// platform's UI timer: SetTimer on Windows, a main run loop timer on macOS.
+// Start it during or after Attach. The returned stop function can be called
+// repeatedly, including by the callback itself. Removing or destroying the
+// view stops all its timers. Where neither exists, for example a Linux host
+// without IRunLoop, it returns ErrNotImplemented.
 func (c EditorContext) StartTimer(interval time.Duration, tick func()) (stop func(), err error) {
 	if c.startTimer == nil {
 		return nil, vst3.ErrNotImplemented
