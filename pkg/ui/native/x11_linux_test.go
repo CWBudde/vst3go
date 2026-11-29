@@ -308,3 +308,28 @@ func find(events []Event, k EventKind) Event {
 	}
 	return Event{}
 }
+
+// TestX11AllocColor checks that a color from AllocColor presents the pixel
+// the server allocates for the requested color, as XAllocColor gave it.
+func TestX11AllocColor(t *testing.T) {
+	h := newX11Host(t)
+	w, err := Open(X11, uintptr(h.parent), Options{Size: Size{8, 8}, Handler: func(*Window, Event) bool { return false }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	d := w.backend.(*x11Window).d
+	for _, gray := range []uint8{0, 67, 166, 174, 196, 245, 254, 255} {
+		want, err := xproto.AllocColor(h.conn, h.screen.DefaultColormap, uint16(gray)*257, uint16(gray)*257, uint16(gray)*257).Reply()
+		if err != nil {
+			t.Fatal(err)
+		}
+		c := w.AllocColor(color.RGBA{gray, gray, gray, 255})
+		if got := d.visual.Pixel(c.R, c.G, c.B); got != want.Pixel {
+			t.Errorf("gray %d: color %v converts to %#x, server allocated %#x", gray, c, got, want.Pixel)
+		}
+		if d.visual.Depth == 24 && c != (color.RGBA{gray, gray, gray, 255}) {
+			t.Errorf("gray %d changed at depth 24: %v", gray, c)
+		}
+	}
+}

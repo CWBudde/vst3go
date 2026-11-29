@@ -29,6 +29,23 @@ func Channel(mask uint32, value uint8) uint32 {
 	return ((mask/unit*uint32(value) + 127) / 255) * unit
 }
 
+// Level returns the smallest 8-bit value that Channel scales to the bits
+// pixel has in mask, so that a color read back from a pixel converts to the
+// same pixel. Masks wider than 8 bits get the nearest value.
+func Level(mask, pixel uint32) uint8 {
+	if mask == 0 {
+		return 0
+	}
+	want := pixel & mask
+	for v := range 256 {
+		if Channel(mask, uint8(v)) == want {
+			return uint8(v)
+		}
+	}
+	unit := mask & (^mask + 1)
+	return uint8((want/unit*255 + mask/unit/2) / (mask / unit))
+}
+
 // Opaque returns the bits a depth-32 visual needs set so that the pixel is
 // opaque: everything outside the color masks.
 func (v Visual) Opaque() uint32 {

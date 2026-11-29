@@ -474,6 +474,9 @@ func (x *win32Window) focus() {
 	}
 }
 
+// allocColor returns the color: GDI presents 8-bit channels as given.
+func (*win32Window) allocColor(r, g, b uint8) (red, green, blue uint8) { return r, g, b }
+
 func (x *win32Window) modifiers() (Modifiers, uint32) {
 	return win32KeyModifiers(keyState), win32StateFlags(keyState)
 }

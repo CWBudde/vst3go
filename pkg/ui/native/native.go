@@ -15,6 +15,7 @@ package native
 import (
 	"errors"
 	"image"
+	"image/color"
 )
 
 // Platform names the kind of parent handle. The values match the VST3
@@ -146,6 +147,7 @@ type backend interface {
 	releaseCapture()
 	focus()
 	modifiers() (Modifiers, uint32)
+	allocColor(r, g, b uint8) (red, green, blue uint8)
 	setCursor(Cursor)
 	setClipboardText(string) error
 	requestClipboardText()
@@ -285,6 +287,19 @@ func (w *Window) Modifiers() Modifiers {
 	}
 	m, _ := w.backend.modifiers()
 	return m
+}
+
+// AllocColor returns the color the window shows for c, as Xlib editors that
+// called XAllocColor saw it. On X11 it is the server's allocation in the
+// window's colormap, which on visuals with fewer than 8 bits per channel can
+// differ from the frame conversion's rounding; painting with the returned
+// color presents the pixel XAllocColor gave. Elsewhere it returns c.
+func (w *Window) AllocColor(c color.RGBA) color.RGBA {
+	if w.closed {
+		return c
+	}
+	c.R, c.G, c.B = w.backend.allocColor(c.R, c.G, c.B)
+	return c
 }
 
 // RawModifiers returns the platform's own modifier state: the X11 state

@@ -117,3 +117,23 @@ func TestSubImageRows(t *testing.T) {
 		t.Fatalf("sub-image BGRA = %v", dst)
 	}
 }
+
+func TestLevelInvertsChannel(t *testing.T) {
+	for _, mask := range []uint32{0xf800, 0x07e0, 0x001f, 0x7c00, 0x03e0, 0xff0000, 0xff00, 0xff} {
+		unit := mask & (^mask + 1)
+		for level := uint32(0); level <= mask/unit; level++ {
+			pixel := level * unit
+			if got := Channel(mask, Level(mask, pixel|^mask)); got != pixel {
+				t.Fatalf("mask %#x level %d: Channel(Level) = %#x", mask, level, got)
+			}
+		}
+	}
+	for v := range 256 {
+		if got := Level(0xff00, uint32(v)<<8); got != uint8(v) {
+			t.Fatalf("8-bit Level(%d) = %d", v, got)
+		}
+	}
+	if got := Level(0x3ff00000, 0x3ff00000); got != 255 {
+		t.Fatalf("10-bit maximum = %d", got)
+	}
+}

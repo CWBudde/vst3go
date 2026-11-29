@@ -567,3 +567,12 @@ func TestCocoaUITimer(t *testing.T) {
 		}
 	})
 }
+
+func TestAllocColorKeepsColors(t *testing.T) {
+	var b backend = (*cocoaWindow)(nil)
+	for _, c := range [][3]uint8{{0, 0, 0}, {245, 245, 245}, {1, 128, 255}} {
+		if r, g, bl := b.allocColor(c[0], c[1], c[2]); [3]uint8{r, g, bl} != c {
+			t.Errorf("allocColor(%v) = %d %d %d", c, r, g, bl)
+		}
+	}
+}

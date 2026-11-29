@@ -582,6 +582,9 @@ func (c *cocoaWindow) focus() {
 	}
 }
 
+// allocColor returns the color: Quartz presents 8-bit channels as given.
+func (*cocoaWindow) allocColor(r, g, b uint8) (red, green, blue uint8) { return r, g, b }
+
 func (c *cocoaWindow) modifiers() (Modifiers, uint32) {
 	defer cocoaPool()()
 	flags := msgU(objc.ID(clsNSEvent), selModifierFlags)

@@ -45,6 +45,7 @@ type x11Display struct {
 	windows map[xproto.Window]*x11Window
 	cursors map[Cursor]xproto.Cursor
 	font    xproto.Font
+	colors  map[[3]uint8][3]uint8 // AllocColor results
 }
 
 type x11Window struct {
@@ -485,6 +486,29 @@ func (x *x11Window) focus() {
 		return
 	}
 	xproto.SetInputFocus(x.d.conn, xproto.InputFocusParent, x.id, xproto.TimeCurrentTime)
+}
+
+// allocColor asks the server for the color, as XAllocColor in the parent's
+// colormap did, and returns the levels that convert to the allocated pixel.
+func (x *x11Window) allocColor(r, g, b uint8) (red, green, blue uint8) {
+	d, key := x.d, [3]uint8{r, g, b}
+	if c, ok := d.colors[key]; ok {
+		return c[0], c[1], c[2]
+	}
+	if x.dead {
+		return r, g, b
+	}
+	reply, err := xproto.AllocColor(d.conn, d.colormap, uint16(r)*257, uint16(g)*257, uint16(b)*257).Reply()
+	if err != nil {
+		return r, g, b
+	}
+	v := d.visual
+	c := [3]uint8{pixfmt.Level(v.Red, reply.Pixel), pixfmt.Level(v.Green, reply.Pixel), pixfmt.Level(v.Bl, reply.Pixel)}
+	if d.colors == nil {
+		d.colors = make(map[[3]uint8][3]uint8)
+	}
+	d.colors[key] = c
+	return c[0], c[1], c[2]
 }
 
 func (x *x11Window) modifiers() (mods Modifiers, raw uint32) {
