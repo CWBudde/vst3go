@@ -3778,8 +3778,13 @@ that each editor is Go only. Hosted third-party code stays C:
 - [x] Port `internal/davpanel`'s X11 window and drawn menu. Lightweight Gate
       and SubBoost give byte-identical X11 captures and gesture traces with the
       old C and the new Go path.
-- [ ] Port `internal/davpanel`'s and `internal/cocoa`'s AppKit code once the
-      macOS backend has run on a Mac.
+- [x] Port `internal/davpanel`'s and `internal/cocoa`'s AppKit code. The
+      container is pure Go over purego, the surface is a `native.Window`.
+      On an arm64 Mac the Cocoa harnesses of 49 plugins give byte-identical
+      captures and traces with the old Objective-C; 20 fail identically
+      before and after (harness drift), Parametri-Q Lite is not
+      deterministic run to run, and 7 harnesses do not build or need
+      special arguments.
 - [ ] Give the davpanel editors a Windows path through `davpanel` instead of
       per-plugin `editor_win_windows.c`, where the X11 raster already equals
       the Wine HWND captures.

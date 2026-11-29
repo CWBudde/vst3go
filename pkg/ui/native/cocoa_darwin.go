@@ -430,8 +430,7 @@ func (c *cocoaWindow) pointer(ev objc.ID, t uint64, at cgPoint) {
 			}
 		}
 	case EventWheel:
-		e.Precise = msgBool(ev, selPreciseDeltas)
-		e.WheelX, e.WheelY = cocoaWheel(msgFloat(ev, selScrollDeltaX), msgFloat(ev, selScrollDeltaY), e.Precise)
+		e.WheelX, e.WheelY, e.Precise = cocoaWheel(msgFloat(ev, selDeltaX), msgFloat(ev, selDeltaY))
 	}
 	c.w.dispatch(e)
 }
@@ -528,11 +527,16 @@ func (c *cocoaWindow) backingScale() float64 {
 	if c.dead {
 		return 1
 	}
-	win := c.view.Send(selWindow)
-	if win == 0 {
+	if c.view.Send(selWindow) == 0 {
 		return 1
 	}
-	if f := msgFloat(win, selBackingScale); f > 0 {
+	// Ask the view, as present and the cgo editors' backing size did, so
+	// BackingSize is exactly the frame present shows unstretched.
+	b := msgRect(c.view, selBounds)
+	if b.W <= 0 {
+		return 1
+	}
+	if f := msgSizeConv(c.view, selSizeToBacking, cgSize{W: b.W, H: b.H}).W / b.W; f > 0 {
 		return f
 	}
 	return 1

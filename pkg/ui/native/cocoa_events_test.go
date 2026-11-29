@@ -95,14 +95,14 @@ func TestCocoaKeyRune(t *testing.T) {
 }
 
 func TestCocoaWheel(t *testing.T) {
-	if x, y := cocoaWheel(0, 1, false); x != 0 || y != 1 {
-		t.Errorf("line up: %v %v", x, y)
+	if x, y, p := cocoaWheel(0, 1); x != 0 || y != 1 || p {
+		t.Errorf("line up: %v %v %v", x, y, p)
 	}
-	if x, y := cocoaWheel(2, -3, false); x != -2 || y != -3 {
-		t.Errorf("left/down: %v %v", x, y)
+	if x, y, p := cocoaWheel(2, -3); x != -2 || y != -3 || p {
+		t.Errorf("left/down: %v %v %v", x, y, p)
 	}
-	if x, y := cocoaWheel(-10, 25, true); x != 1 || y != 2.5 {
-		t.Errorf("precise: %v %v", x, y)
+	if x, y, p := cocoaWheel(-1, 0.25); x != 1 || y != 0.25 || !p {
+		t.Errorf("fractional: %v %v %v", x, y, p)
 	}
 }
 

@@ -4,6 +4,7 @@ package native
 // testable on every platform.
 
 import (
+	"math"
 	"strings"
 	"structs"
 	"unicode/utf8"
@@ -158,18 +159,14 @@ func cocoaKeyRune(chars string, flags uint64) rune {
 	return r
 }
 
-// cocoaPreciseScale converts trackpad pixel deltas to approximate wheel
-// notches: a classic wheel notch scrolls about ten points in AppKit.
-const cocoaPreciseScale = 0.1
-
-// cocoaWheel converts -[NSEvent scrollingDeltaX/Y] to notches. AppKit's
-// positive Y already means up, away from the user; its positive X means
-// left, the opposite of Event.WheelX (positive right, as X11 buttons 7).
-func cocoaWheel(dx, dy float64, precise bool) (wx, wy float64) {
-	if precise {
-		dx, dy = dx*cocoaPreciseScale, dy*cocoaPreciseScale
-	}
-	return -dx, dy
+// cocoaWheel converts -[NSEvent deltaX/Y], AppKit's line deltas and the
+// values the cgo editors read, to notches. AppKit's positive Y already means
+// up, away from the user; its positive X means left, the opposite of
+// Event.WheelX (positive right, as X11 buttons 7). As on Windows, a
+// fractional delta (trackpads, accelerated wheels) is Precise.
+func cocoaWheel(dx, dy float64) (wx, wy float64, precise bool) {
+	precise = dx != math.Trunc(dx) || dy != math.Trunc(dy)
+	return -dx, dy, precise
 }
 
 // cocoaChildFrame places a child of the given size at the parent's top-left
