@@ -17,6 +17,11 @@
 
 - [x] Keep the C bridge minimal and direct.
 - [x] Keep business logic in Go rather than in C.
+- [ ] Write every plugin editor in Go, existing and new, on `pkg/ui/native`
+      and `pkg/ui/editorkit`. C and Objective-C stay only in the VST3 bridge,
+      in hosted third-party code and in the fake host harnesses under
+      `testdata`. [Editor C removal](#788-editor-c-removal) tracks the
+      editors that still carry C.
 - [x] Keep DSP and product-specific logic out of this repo.
 - [x] Keep example/showcase plugin ownership out of this repo.
 - [x] Keep these rules reflected in docs and future planning updates.
@@ -1832,6 +1837,13 @@ class and edition. Keep the DAW's generic parameter panel for editions whose
 original used a host-provided UI. Track the work in the per-product notes
 linked in Sections 7.1–7.5 and the [companion catalog](../vst3go-plugins/CATALOG.md).
 
+Every editor is written in Go: one `editorkit` editor per plugin serves X11,
+HWND and Cocoa, with the platform work in vst3go's `pkg/ui/native`. This
+holds for new editors from their first platform and for every change to an
+existing one. Editors that still carry C or Objective-C move to Go under
+[7.8.8](#788-editor-c-removal) before or together with their next parity
+work. The companion's `scripts/check-editor-c.sh` rejects new editor C.
+
 | Platform | Current custom editor coverage | Remaining platform work |
 | --- | --- | --- |
 | Linux X11 | 2-Band Distortion, 2-Oszillator Synth, Advanced Clipper, Amp Sim, Ather, Audio Amelioration, Barberpole Flanger, Barberpole Tuner, Bass Baron, Bass Extender, BetaMeta, Bode Frequency Shifter, Bugpass Lite, Butterworth Filters, Chebyshev Filters, Chebyshev Waveshaper, ChunkDemo, Compander, ConvoFX, ConvoFXLite, Decimator, Degrading Delay, Dither & Noiseshaper, Dual Linkwitz-Riley Filters, EeeekU, Enhanced Gate, Exciter, Flanger, Freeverb, Granular Pitch Shifter, Graphic EQ, Hard Knee Compressor, Hum Removal, ITA Phaser, Lightweight Dynamics, Lightweight Feedback Compressor, Lightweight Feedback Limiter, Lightweight Multiband Compressor, Lightweight Soft Knee Compressor, Lightweight Soft Knee Gate, Lightweight Soft Knee Limiter, Lightweight Upward Compressor, Linear Phase Butterworth, Lookahead Limiter, MoogVST, Noise Reduction, Oversampled Tanh, Parametri-Q Lite, Party-Delay, Phase-O-Matic, Phase Rotator, Plate Reverb, QR-Filter, Quadrophonics, Quadropolis (2010), Ring Modulator, Sidechain Compressor, Sigma Delta, Simple Chorus, Simple Compressor (January 2010), Simple Crosstalk Cancellation, Simple Sample Delay, Simple Feedback Compressor, Simple Gate, Simple Limiter, Simple Linear Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP, Simple Sampler, Simple Sine Synth, Soft Knee Feedback Compressor, Soft Knee Feedback Limiter, SoundTouch based Pitch Shifter (amd64 with `soundtouch141`), Spectral Gate, Spin Bug Lite, Split Harmonizer (amd64 with `soundtouch141`), StereoMeter, Stk Chorus, Stk Echo, Stk PitchShift, Stk Reverb, SubBoost, Third Octave Analyser, Tiny-Q, Transient Bug (BugWars), TunaBUG, Variable Delay, Vibrato, Vocoder, VST Host Opcode Logger, VST Pascal Script | Add missing editors and close original-UI gaps in existing editors. |
@@ -1854,7 +1866,8 @@ Progress is tracked per project:
 - 7.8.6 lists the projects and editions that keep the host panel.
 
 A product checkbox stays open until every edition matches the original on
-all three platforms. The product notes record the detailed differences.
+all three platforms and its editor is Go only. The product notes record the
+detailed differences.
 
 #### 7.8.1 Original references and edition mapping
 
@@ -1892,7 +1905,9 @@ all three platforms. The product notes record the detailed differences.
       timers, the clipboard and native menus and dialogs live in vst3go's
       `pkg/ui/native` and `pkg/ui/editorkit`, written in Go. Each editor's
       layout, drawing, skins, sampled glyph and stock-control assets and drawn
-      menus stay in `vst3go-plugins`.
+      menus stay in `vst3go-plugins`, also in Go. When an editor needs a
+      platform feature that `native` lacks, add it to `native` with tests on
+      all three backends instead of writing per-plugin C.
   - [ ] Use [agg-go](https://github.com/CWBudde/agg_go) in the companion for
         advanced drawing, including anti-aliased curves, gradients, layered
         graphics, and animated meters. Use simple drawing and bitmap blits
@@ -2125,7 +2140,8 @@ Logger and VST Pascal Script.
 
 - [ ] Bring the editors first ported during 7.8 up to parity, using the
       criteria in 7.8.3. Add the missing X11 and Cocoa views where only
-      the Windows editor exists.
+      the Windows editor exists, by moving the editor onto `editorkit`
+      rather than adding platform C.
   - [ ] Spin Bug Lite editor parity.
     - [x] Port the December 2009 317 × 190 HWND form with its procedural
           dial, selectors and background. Verify 17 paired states,
@@ -3379,6 +3395,12 @@ Each item covers the first port to HWND, X11 and Cocoa. Move the item to
 original client sizes from the
 [editor inventory](../vst3go-plugins/docs/research/original-editors.md).
 
+Write each first port in Go as a single `editorkit` editor for all three
+platforms, following Lightweight Gate and Freeverb: Go drawing and text,
+Go-drawn controls, `native.PopupMenu`, `native.Alert` and `native.OpenFile`
+for native menus and dialogs, and drawn popups on X11. Add no editor C or
+Objective-C, not even for one platform.
+
 **EQ (7)**
 
 - [ ] [Electri-Q](../vst3go-plugins/plugins/eq/electri-q/testdata/reference/EDITORS.md)
@@ -3762,16 +3784,27 @@ original client sizes from the
       Compare screenshots at 1× and supported HiDPI scales and replay inputs
       that exercise control states, meters and plots. Exercise each editor in
       a native DAW, including focus, resizing where supported, host automation,
-      preset changes, and closing and reopening a saved project. Keep the
-      per-class checkbox open for any outstanding difference or reference gap.
+      preset changes, and closing and reopening a saved project. Confirm the
+      editor has no C or Objective-C. Keep the per-class checkbox open for any
+      outstanding difference, reference gap or remaining editor C.
 
 #### 7.8.8 Editor C removal
 
-The companion's editors still carry about 50,800 lines of per-plugin C and
-Objective-C (456 files outside `testdata`) for windows, presentation, input,
-text and native controls. Move them onto `pkg/ui/native` and `editorkit` so
-that each editor is Go only. Hosted third-party code stays C:
+Every editor becomes Go only (see [7.8](#78-original-editor-parity)). The
+companion's editors still carry about 49,700 lines of C and Objective-C in
+447 files outside `testdata`: 88 plugins plus `internal/convoeditor`,
+`internal/fixedpanel` and `internal/winstockscroll`. They cover windows,
+presentation, input, text and native controls. Move them onto
+`pkg/ui/native` and `editorkit` so that each editor is a single Go editor
+for all three platforms. Hosted third-party code stays C:
 `internal/sidechaindetector` and `internal/soundtouch` are out of scope.
+
+Port each plugin the way Lightweight Gate and Freeverb were ported. Record
+the old editors' captures and traces first (X11 at depth 24 and 16, Wine
+HWND, Cocoa on the Mac), then delete the C, compare with the new editor and
+shrink the allow-list in the same commit. Any remaining pixel difference
+must be an old bug or a documented approximation in the product's
+`EDITORS.md`.
 
 - [x] Add `scripts/check-editor-c.sh` to the companion with an allow-list of
       the remaining editor C files, run it in CI and only ever shrink the list.
@@ -3786,9 +3819,6 @@ that each editor is Go only. Hosted third-party code stays C:
       before and after (harness drift), Parametri-Q Lite is not
       deterministic run to run, and 7 harnesses do not build or need
       special arguments.
-- [ ] Give the davpanel editors a Windows path through `davpanel` instead of
-      per-plugin `editor_win_windows.c`, where the X11 raster already equals
-      the Wine HWND captures.
 - [x] Migrate Lightweight Gate onto `editorkit` and delete its editor C.
       X11 and Wine HWND frames and gesture traces are byte-identical to the
       previous editors for dial drag, angle drag and Ctrl reset, and so are
@@ -3803,7 +3833,11 @@ that each editor is Go only. Hosted third-party code stays C:
       the previous editors. The Windows 2× frame is now fully repainted.
       `native`'s X11 `Pump` makes a round trip first, so a host that sends
       input and then fires the timer once sees it handled, as with Xlib.
-- [ ] Migrate Simple Gate (Win32 stock controls) the same way.
+
+Shared building blocks, needed before most of the plugins below:
+
+- [ ] Migrate Simple Gate (Win32 stock controls) the same way, as the pilot
+      for `internal/winstock`.
 - [ ] Render text in Go instead of FreeType, fontconfig, Xft, core X fonts,
       CoreText and GDI: Wine-sampled glyph masks where the original used
       Tahoma or MS Sans Serif, a Go sfnt rasteriser otherwise. About 19
@@ -3819,6 +3853,53 @@ that each editor is Go only. Hosted third-party code stays C:
       keeps zenity).
 - [ ] Port `internal/convoeditor`, `internal/fixedpanel` and
       `internal/winstockscroll`.
+
+Plugins, grouped by the platforms whose editor is still C:
+
+- [ ] Windows only (24). Their X11 and Cocoa editors already run on Go
+      `davpanel`. Give `davpanel` a Windows path and move each editor onto
+      it or onto `editorkit` where its X11 raster already equals the Wine
+      HWND captures: Bass Baron, SubBoost, Party-Delay, 2-Band Distortion,
+      Chebyshev Waveshaper, Exciter, Lightweight Feedback Limiter, Simple
+      Feedback Compressor, Transient Bug, Hum Removal, QR-Filter, Audio
+      Amelioration, Flanger, ITA Phaser, Simple Chorus, Spin Bug Lite,
+      Split Harmonizer, ConvoFX, ConvoFXLite, Quadrophonics, Quadropolis,
+      Simple Crosstalk Cancellation, Noise Reduction and Spectral Gate.
+- [ ] X11 and Windows (10), with Cocoa already in Go: StereoMeter,
+      Lightweight Feedback Compressor, Lightweight Soft Knee Compressor,
+      Lightweight Soft Knee Limiter, Lightweight Upward Compressor,
+      ChunkDemo, Graphic EQ, Phase-O-Matic, Ring Modulator and SoundTouch
+      based Pitch Shifter.
+- [ ] Windows and Cocoa (1): Amp Sim.
+- [ ] All three platforms (53):
+  - [ ] Analysis: Barberpole Tuner, BetaMeta, Third Octave Analyser,
+        TunaBUG.
+  - [ ] Bass and delay: Bass Extender, Degrading Delay, Simple Sample
+        Delay, Stk Echo, Variable Delay.
+  - [ ] Distortion: Advanced Clipper, Decimator, Oversampled Tanh.
+  - [ ] Dynamics: Enhanced Gate, Hard Knee Compressor, Lightweight
+        Dynamics, Lightweight Multiband Compressor, Lookahead Limiter,
+        Sidechain Compressor, Simple Compressor (January 2010), Simple Gate
+        (the `winstock` pilot above), Simple Limiter, Soft Knee Feedback Compressor, Soft Knee Feedback
+        Limiter.
+  - [ ] Education: Compander, Sigma Delta.
+  - [ ] EQ and filters: EeeekU, Parametri-Q Lite, Tiny-Q, Bugpass Lite,
+        Butterworth Filters, Chebyshev Filters, Dual Linkwitz-Riley Filters,
+        Linear Phase Butterworth, MoogVST, Phase Rotator, Simple Linear
+        Phase HP and LP, Simple Linear Phase Linkwitz-Riley HP and LP.
+  - [ ] Modulation and pitch: Ather, Barberpole Flanger, Stk Chorus,
+        Vibrato, Bode Frequency Shifter, Granular Pitch Shifter, Stk
+        PitchShift.
+  - [ ] Reverb: Plate Reverb, Stk Reverb.
+  - [ ] Synths: 2-Oszillator Synth, Simple Sampler, Simple Sine Synth,
+        Vocoder.
+  - [ ] Utilities: Dither & Noiseshaper, VST Host Opcode Logger, VST Pascal
+        Script.
+- [ ] When the allow-list is empty, make the ratchet reject every C, header
+      and Objective-C file outside `testdata` and the hosted third-party
+      packages, drop the allow-list, and remove the companion's C toolchain
+      requirements that only the editors needed (Xft, FreeType, fontconfig,
+      Cocoa frameworks in `#cgo` lines).
 
 ## Phase 8: Release Readiness
 
