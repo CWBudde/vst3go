@@ -315,11 +315,16 @@ func (v *view) SetScaleFactor(factor float32) error {
 	return nil
 }
 
+// OnFocus delivers the host's IPlugView::onFocus as a focus event.
 func (v *view) OnFocus(focused bool) {
-	if !focused && v.win != nil {
-		v.endTracked()
-		v.flush()
+	if v.win == nil {
+		return
 	}
+	kind := native.EventFocusOut
+	if focused {
+		kind = native.EventFocusIn
+	}
+	v.handle(v.win, native.Event{Kind: kind})
 }
 
 func (v *view) OnKey(key plugin.EditorKey, down bool) bool {
@@ -351,8 +356,9 @@ func (v *view) handle(w *native.Window, e native.Event) bool {
 	}
 	logical := v.content.LogicalSize()
 	if v.size.Width > 0 && v.size.Height > 0 {
-		e.X *= float64(logical.Width) / float64(v.size.Width)
-		e.Y *= float64(logical.Height) / float64(v.size.Height)
+		// Multiply first: editors have always computed x*logical/size.
+		e.X = e.X * float64(logical.Width) / float64(v.size.Width)
+		e.Y = e.Y * float64(logical.Height) / float64(v.size.Height)
 	}
 	gen := v.gen
 	switch e.Kind {

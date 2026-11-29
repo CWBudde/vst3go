@@ -12,6 +12,8 @@
 //   drag <x> <y> <dx> <dy>   Windows: press, move and release via SendMessage,
 //                     checking GetCapture after the press
 //   pixel <x> <y>     Windows: print "pixel <r> <g> <b>" from the child's DC
+//   send <msg> <wparam> <x> <y>   Windows: SendMessage a mouse message
+//   dump <path>       Windows: BitBlt the child into "<w>x<h>\n" + BGRA rows
 //   remove            IPlugView::removed
 //   quit              release everything and exit
 //
@@ -287,6 +289,40 @@ int main(void) {
             COLORREF color = GetPixel(dc, (int)a, (int)b);
             ReleaseDC(child, dc);
             printf("pixel %d %d %d\n", GetRValue(color), GetGValue(color), GetBValue(color));
+        } else if (!strcmp(cmd, "send")) {
+            HWND child = GetWindow(parent, GW_CHILD);
+            SendMessageW(child, (UINT)a, (WPARAM)b, MAKELPARAM((int)c, (int)d));
+        } else if (!strcmp(cmd, "dump")) {
+            char path[200] = {0};
+            sscanf(line, "%*s %199s", path);
+            HWND child = GetWindow(parent, GW_CHILD);
+            RECT r;
+            GetClientRect(child, &r);
+            int w = r.right, h = r.bottom;
+            BITMAPINFO bi = {0};
+            bi.bmiHeader.biSize = sizeof(bi.bmiHeader);
+            bi.bmiHeader.biWidth = w;
+            bi.bmiHeader.biHeight = -h;
+            bi.bmiHeader.biPlanes = 1;
+            bi.bmiHeader.biBitCount = 32;
+            void* bits = NULL;
+            HDC dc = GetDC(child), mem = CreateCompatibleDC(dc);
+            HBITMAP bmp = CreateDIBSection(mem, &bi, DIB_RGB_COLORS, &bits, NULL, 0);
+            HGDIOBJ old = SelectObject(mem, bmp);
+            BitBlt(mem, 0, 0, w, h, dc, 0, 0, SRCCOPY);
+            GdiFlush();
+            FILE* f = fopen(path, "wb");
+            if (!f) {
+                printf("fail dump open\n");
+                continue;
+            }
+            fprintf(f, "%dx%d\n", w, h);
+            fwrite(bits, 4, (size_t)w * h, f);
+            fclose(f);
+            SelectObject(mem, old);
+            DeleteObject(bmp);
+            DeleteDC(mem);
+            ReleaseDC(child, dc);
 #endif
         } else if (!strcmp(cmd, "remove")) {
             if (view->lpVtbl->removed(view) != Steinberg_kResultOk) {
