@@ -46,6 +46,23 @@ func TestPlainAccessors(t *testing.T) {
 	}
 }
 
+// TestPlainRoundTripIsTheSameOnEveryPlatform pins the rounding of the linear
+// mapping. arm64 fuses an unconverted Min+normalized*(Max-Min) into one FMA,
+// which turned Simple Gate's 0 dB default (normalized 96/97 of -96..1) into
+// 3.6e-15 there while amd64 gave 0.
+func TestPlainRoundTripIsTheSameOnEveryPlatform(t *testing.T) {
+	p := New(0, "Threshold").Range(-96, 1).Default(0).Build()
+	if got := p.GetPlain(); got != 0 {
+		t.Fatalf("GetPlain() of the 0 default = %g, want exactly 0", got)
+	}
+	for plain := -96; plain <= 1; plain++ {
+		p.SetPlain(float64(plain))
+		if want := -96 + float64(p.GetNormalized()*97); p.GetPlain() != want {
+			t.Errorf("GetPlain() after SetPlain(%d) = %g, want the separately rounded %g", plain, p.GetPlain(), want)
+		}
+	}
+}
+
 func TestSteppedRoundTrip(t *testing.T) {
 	tests := []struct {
 		name      string

@@ -300,9 +300,12 @@ func (p *Parameter) Denormalize(normalized float64) float64 {
 		if p.logarithmicFactor > logarithmicLinearLimit {
 			normalized = clamp01(math.Expm1(normalized*p.logarithmicScale) / p.logarithmicFactor)
 		}
-		return min(p.Max, p.Min+normalized*(p.Max-p.Min))
+		return min(p.Max, p.Min+float64(normalized*(p.Max-p.Min)))
 	}
-	return p.Min + normalized*(p.Max-p.Min)
+	// The conversion rounds the product before the sum, so arm64 does not fuse
+	// it into one FMA and every platform maps a value to the same plain value:
+	// the default 0 of a -96 to 1 range is 0 there too, not 3.6e-15.
+	return p.Min + float64(normalized*(p.Max-p.Min))
 }
 
 func clamp01(v float64) float64 {
