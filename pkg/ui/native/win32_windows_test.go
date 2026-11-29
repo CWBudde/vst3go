@@ -4,6 +4,7 @@ package native
 
 import (
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"runtime"
@@ -25,6 +26,10 @@ var (
 	procGetWindow              = user32.NewProc("GetWindow")
 	procSetCursorPos           = user32.NewProc("SetCursorPos")
 	procMouseEvent             = user32.NewProc("mouse_event")
+	procKeybdEvent             = user32.NewProc("keybd_event")
+	procSetForegroundWindow    = user32.NewProc("SetForegroundWindow")
+	procGetForegroundWindow    = user32.NewProc("GetForegroundWindow")
+	procWindowFromPoint        = user32.NewProc("WindowFromPoint")
 	procFindWindowW            = user32.NewProc("FindWindowW")
 	procGetFocus               = user32.NewProc("GetFocus")
 	procCreateCompatibleDC     = gdi32.NewProc("CreateCompatibleDC")
@@ -72,6 +77,30 @@ func win32Host(t *testing.T) uintptr {
 	t.Cleanup(func() { procDestroyWindow.Call(parent) })
 	pumpFor(20*time.Millisecond, nil)
 	return parent
+}
+
+// foreground makes hwnd the foreground window, as the user's click that
+// opens an editor's popup does. Windows routes clicks outside a capturing
+// window to it only for the foreground thread; a test process on a desktop
+// (unlike under Wine) starts in the background. A synthesized Alt press
+// lifts the foreground lock for SetForegroundWindow.
+func foreground(t *testing.T, hwnd uintptr) {
+	t.Helper()
+	const vkMenu, keyUp = 0x12, 0x0002
+	procKeybdEvent.Call(vkMenu, 0, 0, 0)
+	procKeybdEvent.Call(vkMenu, 0, keyUp, 0)
+	procSetForegroundWindow.Call(hwnd)
+	if !pumpFor(time.Second, func() bool { fg, _, _ := procGetForegroundWindow.Call(); return fg == hwnd }) {
+		fg, _, _ := procGetForegroundWindow.Call()
+		t.Fatalf("could not make the test window %#x the foreground window (it is %#x)", hwnd, fg)
+	}
+}
+
+// inputState describes where synthesized input goes, for failure messages.
+func inputState(x, y int32) string {
+	fg, _, _ := procGetForegroundWindow.Call()
+	under, _, _ := procWindowFromPoint.Call(uintptr(uint32(x)) | uintptr(uint32(y))<<32)
+	return fmt.Sprintf("foreground %#x, window under (%d, %d) %#x, capture %#x", fg, x, y, under, getCapture())
 }
 
 func pumpOnce() {
@@ -413,6 +442,7 @@ func TestWin32PopupAndDestroyedParent(t *testing.T) {
 	if err := w.Present(win32Pattern(100, 80)); err != nil {
 		t.Fatal(err)
 	}
+	foreground(t, parent)
 	var presses []Event
 	var keys []Event
 	p, err := w.OpenPopup(PopupOptions{At: image.Pt(10, 10), Size: Size{60, 40}, Handler: func(_ *Window, e Event) bool {
@@ -454,11 +484,15 @@ func TestWin32PopupAndDestroyedParent(t *testing.T) {
 	procSetCursorPos.Call(uintptr(origin.X+5), uintptr(origin.Y+5))
 	procMouseEvent.Call(leftDown, 0, 0, 0, 0)
 	procMouseEvent.Call(leftUp, 0, 0, 0, 0)
-	pumpFor(100*time.Millisecond, func() bool { return len(presses) == 1 })
+	if !pumpFor(2*time.Second, func() bool { return len(presses) == 1 }) {
+		t.Fatalf("press inside the popup did not arrive: %s", inputState(origin.X+5, origin.Y+5))
+	}
 	procSetCursorPos.Call(uintptr(origin.X+205), uintptr(origin.Y+150))
 	procMouseEvent.Call(leftDown, 0, 0, 0, 0)
 	procMouseEvent.Call(leftUp, 0, 0, 0, 0)
-	pumpUntilWin(t, func() bool { return len(presses) == 2 })
+	if !pumpFor(2*time.Second, func() bool { return len(presses) == 2 }) {
+		t.Fatalf("press outside the popup did not arrive: %s", inputState(origin.X+205, origin.Y+150))
+	}
 	if presses[0].X != 5 || presses[0].Y != 5 || presses[1].X != 205 || presses[1].Y != 150 {
 		t.Fatalf("popup presses = %+v", presses)
 	}
