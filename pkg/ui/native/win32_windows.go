@@ -696,6 +696,9 @@ func (x *win32Window) popupMenu(items []MenuItem, at image.Point) (int, error) {
 			default:
 				cmd++
 				procAppendMenuW.Call(menu, flags, cmd, label)
+				if it.Radio && it.Checked {
+					procCheckMenuRadioItem.Call(menu, cmd, cmd, cmd, 0) // MF_BYCOMMAND
+				}
 			}
 		}
 		return menu
@@ -732,7 +735,7 @@ func (x *win32Window) alert(title, text string) error {
 		return ErrParentGone
 	}
 	procMessageBoxW.Call(x.root(), uintptr(unsafe.Pointer(utf16Ptr(text))),
-		uintptr(unsafe.Pointer(utf16Ptr(title))), mbOK)
+		uintptr(unsafe.Pointer(utf16Ptr(title))), mbOK|mbIconInformation)
 	if x.w.closed || x.gone() {
 		return ErrClosed
 	}

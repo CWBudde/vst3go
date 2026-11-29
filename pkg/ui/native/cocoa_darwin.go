@@ -38,6 +38,7 @@ const (
 	cocoaBitmapInfo      = 4<<12 | 5
 	cocoaModalOK         = 1
 	cocoaInterpNone      = 1
+	cocoaAlertInfo       = 1 // NSAlertStyleInformational
 )
 
 // cocoaMonitorMask selects the events a popup takes from the rest of the
@@ -875,6 +876,7 @@ func (c *cocoaWindow) alert(title, text string) error {
 	if title == "" {
 		title, text = text, ""
 	}
+	a.Send(selSetAlertStyle, uint64(cocoaAlertInfo))
 	a.Send(selSetMessageText, cocoaString(title))
 	if text != "" {
 		a.Send(selSetInfoText, cocoaString(text))

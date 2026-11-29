@@ -91,8 +91,11 @@ type MenuItem struct {
 	// Label may mark a mnemonic with "&" as on Windows ("&Open"; "&&" is a
 	// literal ampersand). macOS shows the letter as the item's key
 	// equivalent, without modifiers.
-	Label     string
-	Checked   bool
+	Label   string
+	Checked bool
+	// Radio shows a checked item with a bullet, as one choice among
+	// several, on Windows. macOS shows a check mark either way.
+	Radio     bool
 	Disabled  bool
 	Separator bool
 	Items     []MenuItem // submenu entries
@@ -348,7 +351,8 @@ func (w *Window) CancelMenu() {
 	}
 }
 
-// Alert shows a modal message box. X11 returns ErrUnsupported.
+// Alert shows a modal information box with an OK button. X11 returns
+// ErrUnsupported.
 func (w *Window) Alert(title, text string) error {
 	if w.closed {
 		return ErrClosed

@@ -32,6 +32,7 @@ var (
 	procWindowFromPoint        = user32.NewProc("WindowFromPoint")
 	procFindWindowW            = user32.NewProc("FindWindowW")
 	procGetFocus               = user32.NewProc("GetFocus")
+	procGetMenuItemInfoW       = user32.NewProc("GetMenuItemInfoW")
 	procCreateCompatibleDC     = gdi32.NewProc("CreateCompatibleDC")
 	procCreateCompatibleBitmap = gdi32.NewProc("CreateCompatibleBitmap")
 	procSelectObject           = gdi32.NewProc("SelectObject")
@@ -593,13 +594,33 @@ func TestWin32MenuAlertDialog(t *testing.T) {
 		return stop
 	}
 	items := []MenuItem{{ID: 7, Label: "Seven"}, {Separator: true},
-		{Label: "More", Items: []MenuItem{{ID: 9, Label: "Nine", Checked: true}}}, {ID: 3, Label: "Off", Disabled: true}}
+		{Label: "More", Items: []MenuItem{{ID: 9, Label: "Nine", Checked: true}}}, {ID: 3, Label: "Off", Disabled: true},
+		{ID: 5, Label: "Five", Checked: true, Radio: true}}
 
-	stop := later(func() bool { procEndMenu.Call(); return true })
+	var checks [2]uint32 // fType|fState of "Seven" and "Five"
+	stop := later(func() bool {
+		open, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(utf16Ptr("#32768"))), 0)
+		if open == 0 {
+			return false
+		}
+		menu := send(open, 0x01E1, 0, 0) // MN_GETHMENU
+		for i, pos := range []uintptr{0, 4} {
+			info := menuItemInfo{Mask: 0x100 | 0x1} // MIIM_FTYPE | MIIM_STATE
+			info.Size = uint32(unsafe.Sizeof(info))
+			procGetMenuItemInfoW.Call(menu, pos, 1, uintptr(unsafe.Pointer(&info)))
+			checks[i] = info.Type | info.State
+		}
+		procEndMenu.Call()
+		return true
+	})
 	id, err := w.PopupMenu(items, image.Pt(5, 5))
 	stop()
 	if id != -1 || err != nil {
 		t.Fatalf("dismissed menu = %d, %v", id, err)
+	}
+	const radioCheck, checked = 0x200, 0x8 // MFT_RADIOCHECK, MFS_CHECKED
+	if checks[0]&(radioCheck|checked) != 0 || checks[1]&(radioCheck|checked) != radioCheck|checked {
+		t.Fatalf("menu item type|state = %#x, %#x; want plain and radio-checked", checks[0], checks[1])
 	}
 	w.CancelMenu() // no menu open: nothing to end
 	stop = later(func() bool { w.CancelMenu(); return true })
@@ -629,6 +650,16 @@ func TestWin32MenuAlertDialog(t *testing.T) {
 	if id != -1 || !errors.Is(err, ErrClosed) {
 		t.Fatalf("menu closed meanwhile = %d, %v", id, err)
 	}
+}
+
+// menuItemInfo is MENUITEMINFOW.
+type menuItemInfo struct {
+	Size, Mask, Type, State, ID uint32
+	SubMenu, Checked, Unchecked uintptr
+	ItemData                    uintptr
+	TypeData                    *uint16
+	Cch                         uint32
+	Item                        uintptr
 }
 
 func closeDialog(title *uint16) bool {

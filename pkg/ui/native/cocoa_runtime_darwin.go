@@ -353,6 +353,7 @@ var (
 	selCancelTracking   = objc.RegisterName("cancelTracking")
 	selSetMessageText   = objc.RegisterName("setMessageText:")
 	selSetInfoText      = objc.RegisterName("setInformativeText:")
+	selSetAlertStyle    = objc.RegisterName("setAlertStyle:")
 	selRunModal         = objc.RegisterName("runModal")
 	selOpenPanel        = objc.RegisterName("openPanel")
 	selSetChooseFiles   = objc.RegisterName("setCanChooseFiles:")

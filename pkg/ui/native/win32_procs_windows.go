@@ -53,6 +53,7 @@ var (
 	procGetMonitorInfoW            = user32.NewProc("GetMonitorInfoW")
 	procCreatePopupMenu            = user32.NewProc("CreatePopupMenu")
 	procAppendMenuW                = user32.NewProc("AppendMenuW")
+	procCheckMenuRadioItem         = user32.NewProc("CheckMenuRadioItem")
 	procTrackPopupMenuEx           = user32.NewProc("TrackPopupMenuEx")
 	procEndMenu                    = user32.NewProc("EndMenu")
 	procDestroyMenu                = user32.NewProc("DestroyMenu")
@@ -122,7 +123,8 @@ const (
 	tpmNoNotify    = 0x0080
 	tpmReturnCmd   = 0x0100
 
-	mbOK = 0x00000000
+	mbOK              = 0x00000000
+	mbIconInformation = 0x00000040
 
 	ofnNoChangeDir   = 0x00000008
 	ofnExplorer      = 0x00080000

@@ -3773,8 +3773,9 @@ text and native controls. Move them onto `pkg/ui/native` and `editorkit` so
 that each editor is Go only. Hosted third-party code stays C:
 `internal/sidechaindetector` and `internal/soundtouch` are out of scope.
 
-- [ ] Add `scripts/check-editor-c.sh` to the companion with an allow-list of
+- [x] Add `scripts/check-editor-c.sh` to the companion with an allow-list of
       the remaining editor C files, run it in CI and only ever shrink the list.
+      447 files remain.
 - [x] Port `internal/davpanel`'s X11 window and drawn menu. Lightweight Gate
       and SubBoost give byte-identical X11 captures and gesture traces with the
       old C and the new Go path.
@@ -3793,8 +3794,16 @@ that each editor is Go only. Hosted third-party code stays C:
       previous editors for dial drag, angle drag and Ctrl reset, and so are
       all 54 Retina Cocoa captures and the edit trace of
       `editor-cocoa-host.m` on an arm64 Mac.
-- [ ] Migrate Simple Gate (Win32 stock controls) and Freeverb (popup preset
-      menu and about box on every platform) the same way.
+- [x] Migrate Freeverb onto `editorkit` and delete its editor C. Windows and
+      macOS show the preset menu and About box through `native.PopupMenu`
+      (with `MenuItem.Radio`) and `native.Alert`; X11 draws them with a
+      sampled copy of the core font "fixed". All 48 X11 captures at depth 24
+      and 16, including the open menu and About box, the 38 Wine HWND frames
+      at 1×, and the 40 Cocoa outputs on an arm64 Mac are byte-identical to
+      the previous editors. The Windows 2× frame is now fully repainted.
+      `native`'s X11 `Pump` makes a round trip first, so a host that sends
+      input and then fires the timer once sees it handled, as with Xlib.
+- [ ] Migrate Simple Gate (Win32 stock controls) the same way.
 - [ ] Render text in Go instead of FreeType, fontconfig, Xft, core X fonts,
       CoreText and GDI: Wine-sampled glyph masks where the original used
       Tahoma or MS Sans Serif, a Go sfnt rasteriser otherwise. About 19
@@ -3805,7 +3814,7 @@ that each editor is Go only. Hosted third-party code stays C:
       sampled under Wine, plus a Go text field.
 - [ ] Replace the AppKit controls (NSTextField, NSPopUpButton, NSTextView,
       NSButton in 21 files) with Go-drawn ones.
-- [ ] Move the 16 `TrackPopupMenu` users to `native.PopupMenu` or a drawn
+- [ ] Move the 13 `TrackPopupMenu` users to `native.PopupMenu` or a drawn
       menu, and the 5 plugins with file dialogs to `native.OpenFile` (Linux
       keeps zenity).
 - [ ] Port `internal/convoeditor`, `internal/fixedpanel` and
