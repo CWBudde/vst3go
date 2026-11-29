@@ -42,6 +42,21 @@ type EditorContext struct {
 	markDirty  func() error
 }
 
+// EditorHooks supplies the host side of an EditorContext built outside the
+// VST3 bridge, for tests and for embedding an editor in another host. Nil
+// hooks report ErrNotImplemented.
+type EditorHooks struct {
+	Parameters EditorParameters
+	Resize     func(EditorSize) error
+	StartTimer func(time.Duration, func()) (stop func(), err error)
+	MarkDirty  func() error
+}
+
+// NewEditorContext returns a context that calls the given hooks.
+func NewEditorContext(h EditorHooks) EditorContext {
+	return EditorContext{Parameters: h.Parameters, resize: h.Resize, startTimer: h.StartTimer, markDirty: h.MarkDirty}
+}
+
 // RequestResize asks the host to resize the view. The host may call Resize
 // synchronously before this returns. The native child should only be resized
 // in Resize. This returns an error if the host frame is unavailable or rejects
