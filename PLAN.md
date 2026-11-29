@@ -334,6 +334,22 @@ there and reusable DSP in the sibling `algo-*` libraries.
       drawing in the companion repo. Validate its editor with a real port.
 - [ ] Use the native view support to deliver the per-class
       [original editor parity work](#78-original-editor-parity).
+- [ ] Provide the native editor layer in pure Go so that editors need no C:
+      `pkg/ui/native` (window, presentation, input, capture, cursors,
+      clipboard, popup surfaces, native menus and dialogs), `pkg/ui/uitimer`
+      (UI timers where the frame has no `IRunLoop`) and `pkg/ui/editorkit`
+      (view lifecycle, scaling, parameter gestures, filmstrips).
+      [Editor C removal](#788-editor-c-removal) tracks the companion side.
+  - [x] X11 backend over xgb with pixel, input, capture, clipboard, popup and
+        destroyed-parent tests under Xvfb at depths 24 and 16.
+  - [x] `editorkit` with lifecycle, scaling and reentrancy tests, and a
+        c-shared smoke fixture driven by `test/smoke/testdata/native_host.c`.
+  - [ ] Windows backend over `golang.org/x/sys/windows`, tested under Wine
+        and in the Windows plugin-smoke job.
+  - [ ] macOS backend over purego and the Objective-C runtime, tested on
+        arm64 and amd64 Macs.
+  - [ ] Run the native smoke test in CI on Linux (Xvfb), Windows and macOS,
+        and cross-vet `pkg/ui` for every GOOS/GOARCH.
 
 ### 6.2 Processing and host contracts
 
@@ -1865,9 +1881,11 @@ all three platforms. The product notes record the detailed differences.
 #### 7.8.2 Native view support and drawing
 
 - [ ] Complete native editor support on Linux, Windows and macOS using the
-      existing `IPlugView` bridge. Keep native embedding and input handling in
-      the platform adapters and each editor's layout, drawing and assets in
-      `vst3go-plugins`.
+      existing `IPlugView` bridge. Native embedding, presentation, input,
+      timers, the clipboard and native menus and dialogs live in vst3go's
+      `pkg/ui/native` and `pkg/ui/editorkit`, written in Go. Each editor's
+      layout, drawing, skins, sampled glyph and stock-control assets and drawn
+      menus stay in `vst3go-plugins`.
   - [ ] Use [agg-go](https://github.com/CWBudde/agg_go) in the companion for
         advanced drawing, including anti-aliased curves, gradients, layered
         graphics, and animated meters. Use simple drawing and bitmap blits
@@ -3739,6 +3757,42 @@ original client sizes from the
       a native DAW, including focus, resizing where supported, host automation,
       preset changes, and closing and reopening a saved project. Keep the
       per-class checkbox open for any outstanding difference or reference gap.
+
+#### 7.8.8 Editor C removal
+
+The companion's editors still carry about 50,800 lines of per-plugin C and
+Objective-C (456 files outside `testdata`) for windows, presentation, input,
+text and native controls. Move them onto `pkg/ui/native` and `editorkit` so
+that each editor is Go only. Hosted third-party code stays C:
+`internal/sidechaindetector` and `internal/soundtouch` are out of scope.
+
+- [ ] Add `scripts/check-editor-c.sh` to the companion with an allow-list of
+      the remaining editor C files, run it in CI and only ever shrink the list.
+- [x] Port `internal/davpanel`'s X11 window and drawn menu. Lightweight Gate
+      and SubBoost give byte-identical X11 captures and gesture traces with the
+      old C and the new Go path.
+- [ ] Port `internal/davpanel`'s and `internal/cocoa`'s AppKit code once the
+      macOS backend has run on a Mac.
+- [ ] Give the davpanel editors a Windows path through `davpanel` instead of
+      per-plugin `editor_win_windows.c`, where the X11 raster already equals
+      the Wine HWND captures.
+- [ ] Migrate Lightweight Gate, Simple Gate and Freeverb end to end onto
+      `editorkit` and delete all their editor C.
+- [ ] Render text in Go instead of FreeType, fontconfig, Xft, core X fonts,
+      CoreText and GDI: Wine-sampled glyph masks where the original used
+      Tahoma or MS Sans Serif, a Go sfnt rasteriser otherwise. About 19
+      plugins carry `editor_fonts_*` and 8 `editor_text_*` files; 54 X11 C
+      files use Xft, FreeType or core fonts.
+- [ ] Replace Win32 stock controls (SCROLLBAR, EDIT, COMBOBOX, BUTTON in 23
+      files) with Go-drawn controls from a companion `internal/winstock`
+      sampled under Wine, plus a Go text field.
+- [ ] Replace the AppKit controls (NSTextField, NSPopUpButton, NSTextView,
+      NSButton in 21 files) with Go-drawn ones.
+- [ ] Move the 16 `TrackPopupMenu` users to `native.PopupMenu` or a drawn
+      menu, and the 5 plugins with file dialogs to `native.OpenFile` (Linux
+      keeps zenity).
+- [ ] Port `internal/convoeditor`, `internal/fixedpanel` and
+      `internal/winstockscroll`.
 
 ## Phase 8: Release Readiness
 
