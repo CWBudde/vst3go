@@ -1,5 +1,5 @@
 // Package pixfmt converts RGBA frames to the pixel layouts native windows
-// accept, with nearest-neighbour scaling.
+// accept, with nearest-neighbor scaling.
 package pixfmt
 
 import (
@@ -19,7 +19,7 @@ type Visual struct {
 // ErrFormat reports a layout this package cannot produce.
 var ErrFormat = errors.New("pixfmt: unsupported pixel format")
 
-// Channel scales an 8-bit value into a colour mask, rounding to nearest. It
+// Channel scales an 8-bit value into a color mask, rounding to nearest. It
 // is the formula the C editors used, so converted frames stay bit-identical.
 func Channel(mask uint32, value uint8) uint32 {
 	if mask == 0 {
@@ -30,7 +30,7 @@ func Channel(mask uint32, value uint8) uint32 {
 }
 
 // Opaque returns the bits a depth-32 visual needs set so that the pixel is
-// opaque: everything outside the colour masks.
+// opaque: everything outside the color masks.
 func (v Visual) Opaque() uint32 {
 	if v.Depth != 32 {
 		return 0
@@ -53,7 +53,7 @@ func (v Visual) Stride(width int) int {
 	return (bits + pad - 1) / pad * pad / 8
 }
 
-// Pixel encodes one colour.
+// Pixel encodes one color.
 func (v Visual) Pixel(r, g, b uint8) uint32 {
 	return v.Opaque() | Channel(v.Red, r) | Channel(v.Green, g) | Channel(v.Bl, b)
 }

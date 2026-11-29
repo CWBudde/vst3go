@@ -21,6 +21,7 @@ import (
 // platform type strings.
 type Platform string
 
+// Parent handle kinds.
 const (
 	HWND   Platform = "HWND"
 	NSView Platform = "NSView"
@@ -73,6 +74,7 @@ type Options struct {
 // Cursor is a pointer shape.
 type Cursor uint8
 
+// Pointer shapes.
 const (
 	CursorArrow Cursor = iota
 	CursorHand
@@ -135,7 +137,7 @@ type backend interface {
 	resize(Size) error
 	size() Size
 	backingScale() float64
-	pump(max int) int
+	pump(limit int) int
 	setInput(InputMask)
 	capture() bool
 	releaseCapture()
@@ -174,7 +176,7 @@ func Open(platform Platform, parent uintptr, o Options) (*Window, error) {
 }
 
 // dispatch hands e to the handler. Backends call it for every event.
-func (w *Window) dispatch(e Event) bool {
+func (w *Window) dispatch(e Event) bool { //nolint:unparam // the Windows and macOS backends use the result
 	if w.closed || w.handler == nil {
 		return false
 	}
@@ -184,7 +186,7 @@ func (w *Window) dispatch(e Event) bool {
 // SetHandler replaces the event handler.
 func (w *Window) SetHandler(h Handler) { w.handler = h }
 
-// Present shows img, stretched with nearest-neighbour sampling to the
+// Present shows img, stretched with nearest-neighbor sampling to the
 // window's backing size when the sizes differ. The window keeps the frame and
 // repaints it on exposure.
 func (w *Window) Present(img *image.RGBA) error {
@@ -238,14 +240,14 @@ func (w *Window) BackingSize() image.Point {
 	return image.Pt(int(float64(s.Width)*scale+0.5), int(float64(s.Height)*scale+0.5))
 }
 
-// Pump dispatches up to max pending events and returns how many it handled.
+// Pump dispatches up to limit pending events and returns how many it handled.
 // X11 queues events until Pump runs, so call it from a UI timer. Windows and
 // macOS deliver events as they arrive, and Pump returns 0 there.
-func (w *Window) Pump(max int) int {
+func (w *Window) Pump(limit int) int {
 	if w.closed {
 		return 0
 	}
-	return w.backend.pump(max)
+	return w.backend.pump(limit)
 }
 
 // SetInput selects optional input.

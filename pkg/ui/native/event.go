@@ -3,10 +3,12 @@ package native
 // EventKind classifies an Event.
 type EventKind uint8
 
+// Event kinds.
 const (
 	EventNone EventKind = iota
-	// EventExpose: part of the window needs repainting. The window repaints
-	// the last presented frame itself; handle it to render a fresh one.
+	// EventExpose means part of the window needs repainting. The window
+	// repaints the last presented frame itself; handle it to render a fresh
+	// one.
 	EventExpose
 	EventPointerDown
 	EventPointerUp
@@ -17,23 +19,24 @@ const (
 	EventKeyDown
 	EventKeyUp
 	EventFocusIn
-	// EventFocusOut: keyboard focus left, or the child was hidden.
+	// EventFocusOut means keyboard focus left, or the child was hidden.
 	EventFocusOut
-	// EventCaptureLost: another window took the pointer capture.
+	// EventCaptureLost means another window took the pointer capture.
 	EventCaptureLost
-	// EventDestroyed: the child is gone, usually with the host's parent.
+	// EventDestroyed means the child is gone, usually with the host's parent.
 	// Close the Window to release the remaining resources.
 	EventDestroyed
 	// EventClipboard answers RequestClipboardText.
 	EventClipboard
-	// EventBackingChanged: the backing scale changed, for example when the
-	// window moved to another display.
+	// EventBackingChanged means the backing scale changed, for example when
+	// the window moved to another display.
 	EventBackingChanged
 )
 
 // Button identifies a pointer button.
 type Button uint8
 
+// Pointer buttons.
 const (
 	ButtonNone Button = iota
 	ButtonLeft
@@ -52,6 +55,7 @@ func (m ButtonMask) Has(b Button) bool { return b != ButtonNone && m&(1<<b) != 0
 // Modifiers is the keyboard modifier state.
 type Modifiers uint8
 
+// Modifier keys.
 const (
 	ModShift Modifiers = 1 << iota
 	ModControl
@@ -65,6 +69,7 @@ const (
 // arrive as KeyNone with Rune set.
 type Key uint8
 
+// Keys without a printable rune.
 const (
 	KeyNone Key = iota
 	KeyLeft

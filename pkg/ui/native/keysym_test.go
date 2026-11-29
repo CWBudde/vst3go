@@ -23,7 +23,7 @@ func usKeymap(lockIsCaps bool) *x11Keymap {
 	if !lockIsCaps {
 		set(66, keysymShiftLock)
 	}
-	k.setModifiers([8][]byte{{50}, {66}, {37}, {64}, {77}, {92}, {133}, {}})
+	k.setModifiers(&[8][]byte{{50}, {66}, {37}, {64}, {77}, {92}, {133}, {}})
 	return k
 }
 

@@ -42,13 +42,14 @@ func newX11Host(t *testing.T) *x11Host {
 		t.Fatal(err)
 	}
 	xproto.MapWindow(conn, parent)
-	sync(conn)
+	roundTrip(conn)
 	h := &x11Host{t: t, conn: conn, screen: screen, parent: parent}
 	t.Cleanup(func() { conn.Close() })
 	return h
 }
 
-func sync(c *xgb.Conn) { _, _ = xproto.GetInputFocus(c).Reply() }
+// roundTrip waits until the server has processed every request sent so far.
+func roundTrip(c *xgb.Conn) { _, _ = xproto.GetInputFocus(c).Reply() }
 
 // pumpUntil pumps w until ok returns true or a second passes.
 func pumpUntil(t *testing.T, ws []*Window, ok func() bool) {
@@ -65,9 +66,9 @@ func pumpUntil(t *testing.T, ws []*Window, ok func() bool) {
 	}
 }
 
-func (h *x11Host) fake(kind byte, detail byte, x, y int16) {
+func (h *x11Host) fake(kind, detail byte, x, y int16) {
 	xtest.FakeInput(h.conn, kind, detail, 0, h.screen.Root, x, y, 0)
-	sync(h.conn)
+	roundTrip(h.conn)
 }
 
 func testPattern(w, h int) *image.RGBA {
@@ -114,10 +115,10 @@ func TestX11ChildPresentAndEvents(t *testing.T) {
 	pumpUntil(t, []*Window{w}, func() bool { return hasKind(events, EventExpose) })
 
 	img := testPattern(200, 120)
-	if err := w.Present(img); err != nil {
+	if err = w.Present(img); err != nil {
 		t.Fatal(err)
 	}
-	sync(w.backend.(*x11Window).d.conn)
+	roundTrip(w.backend.(*x11Window).d.conn)
 	got, err := xproto.GetImage(h.conn, xproto.ImageFormatZPixmap, xproto.Drawable(w.Native()), 0, 0, 200, 120, ^uint32(0)).Reply()
 	if err != nil {
 		t.Fatal(err)
@@ -247,7 +248,7 @@ func TestX11PopupAndDestroyedParent(t *testing.T) {
 
 	// The host destroys its parent without removing the view.
 	xproto.DestroyWindow(h.conn, h.parent)
-	sync(h.conn)
+	roundTrip(h.conn)
 	pumpUntil(t, []*Window{w}, func() bool { return destroyed })
 	if w.Alive() {
 		t.Fatal("child alive after parent destroyed")

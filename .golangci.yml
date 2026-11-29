@@ -123,6 +123,30 @@ linters:
           - gosec
           - mnd
         path: pkg/framework/param/
+      # pkg/ui/native speaks X11, Win32 and AppKit. Wire fields have fixed
+      # widths (G115), protocol numbers, keysyms and virtual keys are the
+      # protocols' own (mnd), and the event translators are one switch per
+      # protocol (gocyclo).
+      - linters:
+          - gocyclo
+          - mnd
+        path: pkg/ui/native/
+      - linters:
+          - gosec
+        path: pkg/ui/native/
+        text: G115
+      # The *_events.go helpers are untagged so that every OS unit-tests them;
+      # their Windows and macOS callers are invisible to a Linux lint run.
+      - linters:
+          - unparam
+          - unused
+        path: pkg/ui/native/(win32|cocoa)_events\.go
+      # Event and Options are values handed to and from user callbacks, once
+      # per input event or editor; pointers would invite aliasing bugs.
+      - linters:
+          - gocritic
+        path: pkg/ui/
+        text: "hugeParam: (e|o) is heavy"
     paths:
       - build
       - third_party$

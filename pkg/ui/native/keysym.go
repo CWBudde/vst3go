@@ -36,10 +36,10 @@ type x11Keymap struct {
 
 // setModifiers derives the modifier roles from the modifier mapping, given
 // as eight rows of keycodes (Shift, Lock, Control, Mod1 to Mod5).
-func (k *x11Keymap) setModifiers(rows [8][]byte) {
+func (k *x11Keymap) setModifiers(rows *[8][]byte) {
 	k.numLock, k.modeSwitch = 0, 0
 	k.lockIsCaps, k.lockIsShift = false, false
-	for mod, codes := range rows {
+	for mod, codes := range *rows {
 		for _, code := range codes {
 			if code == 0 {
 				continue

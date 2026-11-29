@@ -82,7 +82,7 @@ func TestFilmstrip(t *testing.T) {
 	dst := image.NewRGBA(image.Rect(0, 0, 10, 10))
 	f.Draw(dst, image.Pt(3, 3), 0.75)
 	if c := dst.RGBAAt(4, 4); c.R != 150 {
-		t.Fatalf("drawn frame colour %v", c)
+		t.Fatalf("drawn frame color %v", c)
 	}
 	if c := dst.RGBAAt(8, 8); c.A != 0 {
 		t.Fatal("drew outside the frame")

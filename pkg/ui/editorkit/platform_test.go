@@ -26,7 +26,8 @@ func TestSupportsPlatform(t *testing.T) {
 		if got := v.SupportsPlatform(p); got != (p == own) {
 			t.Errorf("SupportsPlatform(%s) = %v on %s", p, got, runtime.GOOS)
 		}
-		if got := only.SupportsPlatform(p); got != (p == own && p == plugin.EditorHWND) {
+		restricted := p == plugin.EditorHWND && own == plugin.EditorHWND
+		if got := only.SupportsPlatform(p); got != restricted {
 			t.Errorf("restricted SupportsPlatform(%s) = %v on %s", p, got, runtime.GOOS)
 		}
 	}

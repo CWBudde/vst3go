@@ -7,6 +7,7 @@ import (
 	"image"
 	"io"
 	"log"
+	"sync"
 
 	"github.com/jezek/xgb"
 	"github.com/jezek/xgb/xproto"
@@ -14,11 +15,10 @@ import (
 	"github.com/cwbudde/vst3go/pkg/ui/native/internal/pixfmt"
 )
 
-func init() {
-	// xgb logs protocol errors it cannot hand to a caller. A plugin must not
-	// write to the host's stderr for routine BadWindow races.
-	xgb.Logger = log.New(io.Discard, "", 0)
-}
+// quietXGB silences xgb, which logs protocol errors it cannot hand to a
+// caller. A plugin must not write to the host's stderr for routine
+// BadWindow races.
+var quietXGB = sync.OnceFunc(func() { xgb.Logger = log.New(io.Discard, "", 0) })
 
 const (
 	maxClipboardBytes = 65536
@@ -70,6 +70,7 @@ type x11Window struct {
 const backendPlatform = X11
 
 func openBackend(w *Window, platform Platform, parent uintptr, o Options) (backend, error) {
+	quietXGB()
 	if platform != backendPlatform {
 		return nil, ErrUnsupported
 	}
@@ -89,12 +90,12 @@ func openBackend(w *Window, platform Platform, parent uintptr, o Options) (backe
 func (d *x11Display) openChild(w *Window, parent xproto.Window, o Options) (*x11Window, error) {
 	c := d.conn
 	setup := xproto.Setup(c)
-	attr, err := xproto.GetWindowAttributes(c, parent).Reply()
-	if err != nil {
+	attr, attrErr := xproto.GetWindowAttributes(c, parent).Reply()
+	if attrErr != nil {
 		return nil, ErrParentGone
 	}
-	geom, err := xproto.GetGeometry(c, xproto.Drawable(parent)).Reply()
-	if err != nil {
+	geom, geomErr := xproto.GetGeometry(c, xproto.Drawable(parent)).Reply()
+	if geomErr != nil {
 		return nil, ErrParentGone
 	}
 	if attr.Class != xproto.WindowClassInputOutput {
@@ -194,7 +195,7 @@ func (d *x11Display) loadKeymap(setup *xproto.SetupInfo) error {
 			rows[mod] = append(rows[mod], byte(code))
 		}
 	}
-	d.keymap.setModifiers(rows)
+	d.keymap.setModifiers(&rows)
 	return nil
 }
 
@@ -347,6 +348,14 @@ func (d *x11Display) handle(ev xgb.Event) {
 		d.key(e.Event, e.Detail, e.State, EventKeyDown)
 	case xproto.KeyReleaseEvent:
 		d.key(e.Event, e.Detail, e.State, EventKeyUp)
+	default:
+		d.handleSystem(ev)
+	}
+}
+
+// handleSystem routes the clipboard, XEmbed, focus and lifecycle events.
+func (d *x11Display) handleSystem(ev xgb.Event) {
+	switch e := ev.(type) {
 	case xproto.SelectionRequestEvent:
 		if x := d.windows[e.Owner]; x != nil {
 			x.supplyClipboard(e)
@@ -363,21 +372,7 @@ func (d *x11Display) handle(ev xgb.Event) {
 			}
 		}
 	case xproto.ClientMessageEvent:
-		x := d.windows[e.Window]
-		if x == nil || e.Type != d.atoms.embed || e.Format != 32 {
-			return
-		}
-		data := e.Data.Data32
-		switch data[1] {
-		case 0: // XEMBED_EMBEDDED_NOTIFY
-			x.embedder = xproto.Window(data[3])
-		case 4: // XEMBED_FOCUS_IN
-			if x.input != 0 {
-				x.w.dispatch(Event{Kind: EventFocusIn})
-			}
-		case 5: // XEMBED_FOCUS_OUT
-			x.w.dispatch(Event{Kind: EventFocusOut})
-		}
+		d.embedMessage(&e)
 	case xproto.FocusInEvent:
 		if x := d.windows[e.Event]; x != nil && x.input != 0 && e.Mode == xproto.NotifyModeNormal &&
 			e.Detail != xproto.NotifyDetailInferior && e.Detail != xproto.NotifyDetailPointer {
@@ -404,6 +399,25 @@ func (d *x11Display) handle(ev xgb.Event) {
 		if e.Request == xproto.MappingKeyboard || e.Request == xproto.MappingModifier {
 			_ = d.loadKeymap(xproto.Setup(d.conn))
 		}
+	}
+}
+
+// embedMessage handles the XEmbed messages from the embedder.
+func (d *x11Display) embedMessage(e *xproto.ClientMessageEvent) {
+	x := d.windows[e.Window]
+	if x == nil || e.Type != d.atoms.embed || e.Format != 32 {
+		return
+	}
+	data := e.Data.Data32
+	switch data[1] {
+	case 0: // XEMBED_EMBEDDED_NOTIFY
+		x.embedder = xproto.Window(data[3])
+	case 4: // XEMBED_FOCUS_IN
+		if x.input != 0 {
+			x.w.dispatch(Event{Kind: EventFocusIn})
+		}
+	case 5: // XEMBED_FOCUS_OUT
+		x.w.dispatch(Event{Kind: EventFocusOut})
 	}
 }
 
@@ -468,7 +482,7 @@ func (x *x11Window) focus() {
 	xproto.SetInputFocus(x.d.conn, xproto.InputFocusParent, x.id, xproto.TimeCurrentTime)
 }
 
-func (x *x11Window) modifiers() (Modifiers, uint32) {
+func (x *x11Window) modifiers() (mods Modifiers, raw uint32) {
 	r, err := xproto.QueryPointer(x.d.conn, x.id).Reply()
 	if err != nil {
 		return 0, 0
@@ -490,8 +504,8 @@ func (x *x11Window) setCursor(c Cursor) {
 			return
 		}
 		if c == CursorHidden {
-			pix, err := xproto.NewPixmapId(d.conn)
-			if err != nil {
+			var pix xproto.Pixmap
+			if pix, err = xproto.NewPixmapId(d.conn); err != nil {
 				return
 			}
 			xproto.CreatePixmap(d.conn, 1, pix, xproto.Drawable(x.id), 1, 1)
@@ -688,9 +702,11 @@ func (x *x11Window) openPopup(owner *Window, o PopupOptions) (*Window, error) {
 
 func (x *x11Window) popupMenu([]MenuItem, image.Point) (int, error) { return -1, ErrUnsupported }
 
-func (x *x11Window) cancelMenu()                               {}
-func (x *x11Window) alert(string, string) error                { return ErrUnsupported }
-func (x *x11Window) openFile(FileDialog) (string, bool, error) { return "", false, ErrUnsupported }
+func (x *x11Window) cancelMenu()                {}
+func (x *x11Window) alert(string, string) error { return ErrUnsupported }
+func (x *x11Window) openFile(FileDialog) (path string, ok bool, err error) {
+	return "", false, ErrUnsupported
+}
 
 func (x *x11Window) alive() bool {
 	if x.dead {

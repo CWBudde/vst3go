@@ -7,7 +7,7 @@ import (
 )
 
 // cChannel is the C editors' channel() helper, kept here as the reference.
-func cChannel(mask uint64, value uint64) uint64 {
+func cChannel(mask, value uint64) uint64 {
 	unit := mask & (^mask + 1)
 	return ((mask/unit*value + 127) / 255) * unit
 }

@@ -124,7 +124,10 @@ func (f Filmstrip) Index(normalized float64) int {
 		return 0
 	}
 	n := min(max(normalized, 0), 1)
-	return int(math.Floor(n*float64(f.Frames-1) + 0.5))
+	// floor(x + 0.5), as the C editors rounded; math.Round differs at the
+	// last bit for x just below a half.
+	const half = 0.5
+	return int(math.Floor(n*float64(f.Frames-1) + half))
 }
 
 // FrameRect returns frame i's rectangle within Image.

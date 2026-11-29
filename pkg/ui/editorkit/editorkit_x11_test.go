@@ -16,7 +16,7 @@ import (
 	"github.com/cwbudde/vst3go/pkg/ui/native"
 )
 
-// testContent paints a solid colour that depends on its state and records
+// testContent paints a solid color that depends on its state and records
 // events.
 type testContent struct {
 	shade    uint8
@@ -100,16 +100,32 @@ func xParent(t *testing.T) (*xgb.Conn, xproto.Window, *xproto.ScreenInfo) {
 
 // pixel reads one pixel, waiting up to a second for it to have red level
 // want: the view's frame travels over its own X connection.
+// pixel waits up to a second for the red channel at x, y to show want and
+// returns the pixel. It decodes 24/32-bit BGRX and 16-bit RGB565 (Xvfb's
+// little-endian layouts); at depth 16 red only has 5 bits, so it matches
+// within one step and returns want when it does.
 func pixel(t *testing.T, conn *xgb.Conn, win xproto.Window, x, y int16, want uint8) color.RGBA {
 	t.Helper()
 	var c color.RGBA
 	for deadline := time.Now().Add(time.Second); ; time.Sleep(5 * time.Millisecond) {
 		img, err := xproto.GetImage(conn, xproto.ImageFormatZPixmap, xproto.Drawable(win), x, y, 1, 1, ^uint32(0)).Reply()
-		if err != nil || len(img.Data) < 3 {
+		if err != nil || len(img.Data) < 2 {
 			t.Fatalf("GetImage: %v", err)
 		}
-		c = color.RGBA{img.Data[2], img.Data[1], img.Data[0], 255}
-		if c.R == want || time.Now().After(deadline) {
+		tolerance := 0
+		if img.Depth == 16 {
+			v := int(img.Data[0]) | int(img.Data[1])<<8
+			expand := func(bits, max int) uint8 { return uint8(bits * 255 / max) }
+			c = color.RGBA{expand(v>>11, 31), expand(v>>5&63, 63), expand(v&31, 31), 255}
+			tolerance = 255 / 31
+		} else {
+			c = color.RGBA{img.Data[2], img.Data[1], img.Data[0], 255}
+		}
+		if d := int(c.R) - int(want); d >= -tolerance && d <= tolerance {
+			c.R = want
+			return c
+		}
+		if time.Now().After(deadline) {
 			return c
 		}
 	}

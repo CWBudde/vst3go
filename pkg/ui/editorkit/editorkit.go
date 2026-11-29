@@ -17,7 +17,7 @@ import (
 	"github.com/cwbudde/vst3go/pkg/ui/native"
 )
 
-// Content is an editor's drawing and behaviour.
+// Content is an editor's drawing and behavior.
 type Content interface {
 	// LogicalSize is the design size at content scale 1, in host units.
 	LogicalSize() plugin.EditorSize
@@ -65,7 +65,7 @@ type Options struct {
 	Constrain func(plugin.EditorSize) plugin.EditorSize
 	// BackingResolution paints frames in the window's device pixels, which
 	// differ from host units on Retina displays. By default frames have the
-	// window's size in host units and macOS magnifies them nearest-neighbour,
+	// window's size in host units and macOS magnifies them nearest-neighbor,
 	// as the original editors' AppKit views did.
 	BackingResolution bool
 }
@@ -140,16 +140,25 @@ func (k *Kit) Nudge(id uint32, delta float64) error {
 	return err
 }
 
+// Defaults for Options.
+const (
+	defaultTick     = 16 * time.Millisecond
+	defaultMinScale = 0.5
+	defaultMaxScale = 8
+	// pumpBatch bounds the X11 events one tick dispatches.
+	pumpBatch = 256
+)
+
 // New returns the editor view for a CreateEditor implementation.
 func New(ctx plugin.EditorContext, c Content, o Options) plugin.EditorView {
 	if o.Tick <= 0 {
-		o.Tick = 16 * time.Millisecond
+		o.Tick = defaultTick
 	}
 	if o.MinScale <= 0 {
-		o.MinScale = 0.5
+		o.MinScale = defaultMinScale
 	}
 	if o.MaxScale <= 0 {
-		o.MaxScale = 8
+		o.MaxScale = defaultMaxScale
 	}
 	v := &view{ctx: ctx, content: c, opts: o, scale: 1}
 	v.kit = &Kit{v: v}
@@ -223,19 +232,9 @@ func (v *view) Attach(p plugin.EditorPlatform, parent uintptr) error {
 		return err
 	}
 	v.win = win
-	stop, err := v.ctx.StartTimer(v.opts.Tick, v.tick)
-	if v.gen != gen {
-		if stop != nil {
-			stop()
-		}
-		return errors.New("editorkit: view removed during timer registration")
-	}
-	if err != nil && p == plugin.EditorX11EmbedWindowID {
-		// X11 events only arrive through the pump.
-		v.Remove()
+	if err := v.startTimer(p, gen); err != nil {
 		return err
 	}
-	v.stop = stop
 	if v.target != v.size {
 		if err := v.ctx.RequestResize(v.target); err != nil && v.gen == gen {
 			v.target = v.size
@@ -256,6 +255,24 @@ func (v *view) Attach(p plugin.EditorPlatform, parent uintptr) error {
 	}
 	v.dirty = true
 	v.flush()
+	return nil
+}
+
+// startTimer starts the UI timer for the attachment gen. Only X11 needs it
+// to work: its events arrive through the pump.
+func (v *view) startTimer(p plugin.EditorPlatform, gen uint64) error {
+	stop, err := v.ctx.StartTimer(v.opts.Tick, v.tick)
+	if v.gen != gen {
+		if stop != nil {
+			stop()
+		}
+		return errors.New("editorkit: view removed during timer registration")
+	}
+	if err != nil && p == plugin.EditorX11EmbedWindowID {
+		v.Remove()
+		return err
+	}
+	v.stop = stop
 	return nil
 }
 
@@ -396,7 +413,7 @@ func (v *view) tick() {
 		return
 	}
 	gen := v.gen
-	win.Pump(256)
+	win.Pump(pumpBatch)
 	if v.gen != gen {
 		return
 	}
