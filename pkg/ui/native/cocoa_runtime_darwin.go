@@ -241,8 +241,12 @@ func cocoaGlobal(lib uintptr, name string) (objc.ID, error) {
 
 func cocoaMainThread() bool { return pthreadMainNP() != 0 }
 
-// cocoaPool pushes an autorelease pool; call the result to pop it.
+// cocoaPool pushes an autorelease pool; call the result to pop it. Before
+// cocoaLoad has bound libobjc it does nothing.
 func cocoaPool() func() {
+	if objcPoolPush == nil {
+		return func() {}
+	}
 	p := objcPoolPush()
 	return func() { objcPoolPop(p) }
 }

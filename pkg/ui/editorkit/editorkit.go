@@ -370,6 +370,8 @@ func (v *view) handle(w *native.Window, e native.Event) bool {
 		return true
 	case native.EventFocusOut, native.EventCaptureLost:
 		v.endTracked()
+	case native.EventBackingChanged:
+		v.dirty = true // repaint at the new backing size
 	}
 	used := v.content.Event(v.kit, e)
 	if v.gen == gen {

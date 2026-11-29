@@ -69,6 +69,7 @@ type cocoaWindow struct {
 	dead   bool
 
 	width, height int32
+	scale         float64 // backing scale last reported; 0 while opening
 	input         InputMask
 	buttons       ButtonMask
 
@@ -122,6 +123,7 @@ func openBackend(w *Window, platform Platform, parent uintptr, o Options) (backe
 	view.Send(selSetAutoresizing, uint64(0))
 	c.updateTracking()
 	p.Send(selAddSubview, view)
+	c.scale = c.backingScale()
 	return c, nil
 }
 
@@ -205,7 +207,10 @@ func cocoaImpVoid(self objc.ID, cmd objc.SEL) {
 	case selBackingChanged:
 		cocoaSuper(self, cmd)
 		self.Send(selSetNeedsDisplay, true)
-		if c != nil {
+		// AppKit also calls this when the view joins a window, and on
+		// changes that keep the scale; report only real scale changes.
+		if c != nil && c.scale != 0 && c.backingScale() != c.scale {
+			c.scale = c.backingScale()
 			cocoaRetain(self)
 			defer cocoaRelease(self)
 			c.w.dispatch(Event{Kind: EventBackingChanged})
@@ -709,6 +714,7 @@ func (c *cocoaWindow) openPopup(owner *Window, o PopupOptions) (*Window, error) 
 	p.updateTracking()
 	panel.Send(selSetContentView, view)
 	panel.Send(selOrderFront, objc.ID(0))
+	p.scale = p.backingScale()
 	c.popups = append(c.popups, pw)
 	c.ensureMonitor()
 	return pw, nil

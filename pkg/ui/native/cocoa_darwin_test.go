@@ -367,6 +367,12 @@ func checkCapture(t *testing.T, view objc.ID, want [4][3]int) {
 		return
 	}
 	msgRectID(view, objc.RegisterName("cacheDisplayInRect:toBitmapImageRep:"), bounds, rep)
+	// The cache is in the display's colour space (Display P3 on recent
+	// Macs); the frame was presented as sRGB, so read it back as sRGB.
+	srgb := cocoaClassSend(objc.GetClass("NSColorSpace"), objc.RegisterName("sRGBColorSpace"))
+	if conv := rep.Send(objc.RegisterName("bitmapImageRepByConvertingToColorSpace:renderingIntent:"), srgb, 0); conv != 0 {
+		rep = conv
+	}
 	pw := int64(msgU(rep, objc.RegisterName("pixelsWide")))
 	ph := int64(msgU(rep, objc.RegisterName("pixelsHigh")))
 	alphaFirst := msgU(rep, objc.RegisterName("bitmapFormat"))&1 != 0

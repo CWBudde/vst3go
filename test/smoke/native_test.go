@@ -30,6 +30,8 @@ func buildNativeHost(t *testing.T) (dir, driver string) {
 	case "linux":
 	case "windows":
 		libName, driverName = "vst3go_native.dll", "native_host.exe"
+	case "darwin":
+		libName = "vst3go_native.dylib"
 	default:
 		t.Skipf("native editor smoke test not wired up for %s", runtime.GOOS)
 	}
@@ -38,12 +40,16 @@ func buildNativeHost(t *testing.T) (dir, driver string) {
 	lib := filepath.Join(tmp, libName)
 	driver = filepath.Join(tmp, driverName)
 	run(t, root, nil, "go", "build", "-buildvcs=false", "-buildmode=c-shared", "-o", lib, "./test/smoke/nativefixture")
-	args := []string{"-Wall", "-Wextra", "-Werror", "-o", driver,
-		filepath.Join(root, "test", "smoke", "testdata", "native_host.c"), lib, "-I" + filepath.Join(root, "include")}
-	if runtime.GOOS != "windows" {
-		args = append(args, "-Wl,-rpath,"+tmp)
-	} else {
+	host := filepath.Join(root, "test", "smoke", "testdata", "native_host.c")
+	args := []string{"-Wall", "-Wextra", "-Werror", "-o", driver, host, lib, "-I" + filepath.Join(root, "include")}
+	switch runtime.GOOS {
+	case "windows":
 		args = append(args, "-lgdi32", "-luser32")
+	case "darwin":
+		args = []string{"-Wall", "-Wextra", "-Werror", "-o", driver, "-x", "objective-c", host, "-x", "none", lib,
+			"-I" + filepath.Join(root, "include"), "-Wl,-rpath," + tmp, "-framework", "AppKit"}
+	default:
+		args = append(args, "-Wl,-rpath,"+tmp)
 	}
 	run(t, root, nil, cc, args...)
 	return tmp, driver

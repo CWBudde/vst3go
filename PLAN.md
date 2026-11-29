@@ -348,13 +348,15 @@ there and reusable DSP in the sibling `algo-*` libraries.
         tests and the native smoke sequence pass under Wine 11.
   - [ ] Confirm the Windows backend and smoke test on the `windows-latest`
         CI runners.
-  - [ ] macOS backend over purego and the Objective-C runtime: written,
-        unit-tested helpers, vets for arm64 and amd64, amd64 struct ABI
-        checked against a C stub. Run `cocoa_darwin_test.go` on arm64 and
-        amd64 Macs (the `macos-latest` build job runs it).
+  - [x] macOS backend over purego and the Objective-C runtime.
+        `cocoa_darwin_test.go` passes on an arm64 Mac (macOS 27, cgo on and
+        off), and the native smoke host (`native_host.c` compiled as
+        Objective-C) passes there with byte-exact sRGB pixels, the drag
+        gesture, uitimer repaints, scaling and reattach.
+  - [ ] Run the Cocoa tests as amd64: no Rosetta on the test Mac; the
+        `macos-latest` build job runs them under Rosetta.
   - [x] Run `pkg/ui` under Xvfb at depth 24 and 16, the native smoke test
-        under Xvfb and on Windows, and cross-vet the backends in CI.
-  - [ ] Add a macOS native smoke host once the AppKit backend has run.
+        under Xvfb, on Windows and on macOS, and cross-vet the backends in CI.
 
 ### 6.2 Processing and host contracts
 
