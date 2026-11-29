@@ -51,3 +51,17 @@ build-windows arch="amd64":
 fix:
     just lint-fix
     just fmt
+
+# Native editor layer: X11 and smoke tests under Xvfb at depth 24 and 16.
+test-native-x11:
+  for depth in 24 16; do xvfb-run -a -s "-noreset -screen 0 1280x800x$depth" go test -p 1 -count=1 ./pkg/ui/...; done
+  xvfb-run -a -s "-noreset -screen 0 1280x800x24" go test -tags smoke -count=1 -run Native ./test/smoke/...
+
+# Type-check the pure-Go native backends for every platform.
+vet-cross:
+  for target in windows/amd64 windows/arm64 darwin/arm64 darwin/amd64 freebsd/amd64; do GOOS=${target%/*} GOARCH=${target#*/} CGO_ENABLED=0 go vet ./pkg/ui/native/... ./pkg/ui/uitimer/; done
+
+# Native Windows backend tests under Wine; pass the wine binary as wine=...
+test-native-wine wine="wine":
+  GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o /tmp/vst3go-native.test.exe ./pkg/ui/native/
+  WINEDLLOVERRIDES="mscoree=d;mshtml=d" WINEDEBUG=-all xvfb-run -a -s "-noreset -screen 0 1280x800x24" {{wine}} /tmp/vst3go-native.test.exe -test.v

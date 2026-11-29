@@ -50,6 +50,26 @@ jobs:
       - name: go test -race
         run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
 
+      # The X11 backend and editorkit tests skip without a display. Run them
+      # against Xvfb at depth 24 and at 16 for the 565 pixel path. -p 1:
+      # packages inject XTEST input and must not share the pointer.
+      - name: native editor layer under Xvfb
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb
+          for depth in 24 16; do
+            xvfb-run -a -s "-noreset -screen 0 1280x800x$depth" go test -p 1 -count=1 ./pkg/ui/...
+          done
+
+      # The native layer has no cgo, so every backend type-checks from Linux.
+      - name: cross-vet the native editor layer
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          for target in windows/amd64 windows/arm64 darwin/arm64 darwin/amd64 freebsd/amd64; do
+            GOOS=${target%/*} GOARCH=${target#*/} CGO_ENABLED=0 go vet ./pkg/ui/native/... ./pkg/ui/uitimer/
+          done
+
       - name: coverage summary
         if: matrix.os == 'ubuntu-latest'
         run: go tool cover -func=coverage.out | tail -n 1
@@ -153,8 +173,17 @@ jobs:
 
       # Nothing else in the repo links pkg/plugin into a loadable module, so
       # without this the entire cgo wrapper surface is unproven.
+      - name: install Xvfb for the native editor smoke test
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get install -y --no-install-recommends xvfb
+
       - name: build and exercise a minimal plugin
+        if: matrix.os != 'ubuntu-latest'
         run: go test -tags smoke -race -count=1 ./test/smoke/...
+
+      - name: build and exercise a minimal plugin (Xvfb)
+        if: matrix.os == 'ubuntu-latest'
+        run: xvfb-run -a -s "-noreset -screen 0 1280x800x24" go test -tags smoke -race -count=1 ./test/smoke/...
 
   validator:
     name: Steinberg validator
