@@ -3,6 +3,7 @@
 package editorkit
 
 import (
+	"errors"
 	"image/color"
 	"os"
 	"testing"
@@ -25,6 +26,7 @@ type testContent struct {
 	remove   func()
 	ticks    int
 	detached bool
+	onDetach func()
 }
 
 func (c *testContent) LogicalSize() plugin.EditorSize {
@@ -51,7 +53,12 @@ func (c *testContent) Event(k *Kit, e native.Event) bool {
 
 func (c *testContent) Tick(*Kit)     { c.ticks++ }
 func (c *testContent) Attached(*Kit) {}
-func (c *testContent) Detached(*Kit) { c.detached = true }
+func (c *testContent) Detached(*Kit) {
+	c.detached = true
+	if c.onDetach != nil {
+		c.onDetach()
+	}
+}
 
 // fakeHost implements the context hooks: a manual timer and a frame that
 // resizes the view synchronously, as hosts do.
@@ -228,4 +235,73 @@ func TestKitLifecycleOnX11(t *testing.T) {
 	}
 	view.Remove()
 	view.Remove()
+}
+
+func TestKitRetainsNewerScaleOnX11(t *testing.T) {
+	for _, phase := range []string{"attach", "attached"} {
+		t.Run(phase, func(t *testing.T) {
+			_, parent, _ := xParent(t)
+			var editor plugin.EditorView
+			var scalable plugin.ScalableEditor
+			rejected := errors.New("host rejected the superseded resize")
+			host := plugin.NewEditorContext(plugin.EditorHooks{
+				StartTimer: func(time.Duration, func()) (func(), error) {
+					return func() {}, nil
+				},
+				Resize: func(size plugin.EditorSize) error {
+					if size.Width == 200 {
+						if err := scalable.SetScaleFactor(1.25); err != nil {
+							t.Fatal(err)
+						}
+						return rejected
+					}
+					// Apply the accepted nested request after the outer callback returns.
+					return nil
+				},
+			})
+			editor = New(host, &testContent{}, Options{Scalable: true})
+			scalable = editor.(plugin.ScalableEditor)
+			if phase == "attach" {
+				if err := scalable.SetScaleFactor(2); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := editor.Attach(plugin.EditorX11EmbedWindowID, uintptr(parent)); err != nil {
+				t.Fatal(err)
+			}
+			defer editor.Remove()
+			if phase == "attached" {
+				if err := scalable.SetScaleFactor(2); !errors.Is(err, rejected) {
+					t.Fatalf("scale request error = %v, want %v", err, rejected)
+				}
+			}
+			want := plugin.EditorSize{Width: 125, Height: 63}
+			if got := editor.InitialSize(); got != want {
+				t.Fatalf("size after nested request = %v, want %v", got, want)
+			}
+			if err := editor.Resize(want); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestKitClosesX11ChildBeforeDetachCallback(t *testing.T) {
+	conn, parent, _ := xParent(t)
+	host := &fakeHost{}
+	content := &testContent{onDetach: func() {
+		tree, err := xproto.QueryTree(conn, parent).Reply()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(tree.Children) != 0 {
+			t.Errorf("host callback can still see child windows %v", tree.Children)
+		}
+	}}
+	editor := New(host.context(), content, Options{})
+	host.view = editor
+	if err := editor.Attach(plugin.EditorX11EmbedWindowID, uintptr(parent)); err != nil {
+		t.Fatal(err)
+	}
+	editor.Remove()
 }

@@ -422,7 +422,7 @@ func (d *x11Display) embedMessage(e *xproto.ClientMessageEvent) {
 		if x.input != 0 {
 			x.w.dispatch(Event{Kind: EventFocusIn})
 		}
-	case 5: // XEMBED_FOCUS_OUT
+	case 2, 5: // XEMBED_WINDOW_DEACTIVATE, XEMBED_FOCUS_OUT
 		x.w.dispatch(Event{Kind: EventFocusOut})
 	}
 }

@@ -235,8 +235,8 @@ func (v *view) Attach(p plugin.EditorPlatform, parent uintptr) error {
 	if err := v.startTimer(p, gen); err != nil {
 		return err
 	}
-	if v.target != v.size {
-		if err := v.ctx.RequestResize(v.target); err != nil && v.gen == gen {
+	if target := v.target; target != v.size {
+		if err := v.ctx.RequestResize(target); err != nil && v.gen == gen && v.target == target {
 			v.target = v.size
 		}
 	}
@@ -283,15 +283,15 @@ func (v *view) Remove() {
 	}
 	v.gen++
 	v.win, v.stop = nil, nil
+	v.frame = Frame{}
 	if stop != nil {
 		stop()
 	}
+	win.Close()
 	v.endTracked()
 	if a, ok := v.content.(Attacher); ok {
 		a.Detached(v.kit)
 	}
-	win.Close()
-	v.frame = Frame{}
 }
 
 func (v *view) Resize(s plugin.EditorSize) error {
@@ -328,12 +328,12 @@ func (v *view) SetScaleFactor(factor float32) error {
 	}
 	logical := v.content.LogicalSize()
 	gen, previous, previousScale := v.gen, v.target, v.scale
-	v.scale = f
-	v.target = plugin.EditorSize{Width: int32(math.Round(float64(logical.Width) * f)),
+	target := plugin.EditorSize{Width: int32(math.Round(float64(logical.Width) * f)),
 		Height: int32(math.Round(float64(logical.Height) * f))}
-	if v.win != nil && v.target != v.size {
-		if err := v.ctx.RequestResize(v.target); err != nil {
-			if v.gen == gen {
+	v.target, v.scale = target, f
+	if v.win != nil && target != v.size {
+		if err := v.ctx.RequestResize(target); err != nil {
+			if v.gen == gen && v.target == target && v.scale == f {
 				v.target, v.scale = previous, previousScale
 			}
 			return err

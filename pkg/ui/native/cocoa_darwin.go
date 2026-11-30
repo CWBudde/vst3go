@@ -388,7 +388,13 @@ func (c *cocoaWindow) event(self objc.ID, cmd objc.SEL, ev objc.ID, t uint64) {
 			cocoaSuper(self, cmd, ev) // let the host see unhandled keys
 		}
 	default:
-		c.pointer(ev, t, msgPointConv(c.view, selConvertFromView, msgPoint(ev, selLocationInWindow), 0))
+		point := msgPointConv(c.view, selConvertFromView, msgPoint(ev, selLocationInWindow), 0)
+		if !c.pointer(ev, t, point) && !c.dead {
+			switch t {
+			case cocoaScrollWheel, cocoaOtherMouseDown, cocoaOtherMouseUp, cocoaOtherMouseDragged:
+				cocoaSuper(self, cmd, ev)
+			}
+		}
 	}
 }
 
@@ -408,7 +414,7 @@ func (c *cocoaWindow) pointFrom(ev, window objc.ID) cgPoint {
 	return msgPointConv(c.view, selConvertFromView, cgPoint{X: r.X, Y: r.Y}, 0)
 }
 
-func (c *cocoaWindow) pointer(ev objc.ID, t uint64, at cgPoint) {
+func (c *cocoaWindow) pointer(ev objc.ID, t uint64, at cgPoint) bool {
 	flags := msgU(ev, selModifierFlags)
 	e := Event{Kind: cocoaEventKind(t), X: at.X, Y: at.Y, Buttons: c.buttons, Mods: cocoaModifiers(flags),
 		RawState: uint32(flags)}
@@ -430,10 +436,14 @@ func (c *cocoaWindow) pointer(ev objc.ID, t uint64, at cgPoint) {
 				c.buttons &^= 1 << e.Button
 			}
 		}
+	case EventPointerMove:
+		if t == cocoaOtherMouseDragged {
+			e.RawButton = uint32(msgU(ev, selButtonNumber))
+		}
 	case EventWheel:
 		e.WheelX, e.WheelY, e.Precise = cocoaWheel(msgFloat(ev, selDeltaX), msgFloat(ev, selDeltaY))
 	}
-	c.w.dispatch(e)
+	return c.w.dispatch(e)
 }
 
 func (c *cocoaWindow) key(ev objc.ID, kind EventKind) bool {

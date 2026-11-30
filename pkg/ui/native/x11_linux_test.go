@@ -109,6 +109,41 @@ func TestX11PumpReadsSentEvents(t *testing.T) {
 	}
 }
 
+func TestX11WindowDeactivateEndsFocus(t *testing.T) {
+	h := newX11Host(t)
+	var focusOut int
+	w, err := Open(X11, uintptr(h.parent), Options{
+		Size: Size{50, 50},
+		Handler: func(_ *Window, event Event) bool {
+			if event.Kind == EventFocusOut {
+				focusOut++
+			}
+			return true
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+
+	atom, err := xproto.InternAtom(h.conn, false, 7, "_XEMBED").Reply()
+	if err != nil {
+		t.Fatal(err)
+	}
+	child := xproto.Window(w.Native())
+	event := xproto.ClientMessageEvent{
+		Format: 32, Window: child, Type: atom.Atom,
+		Data: xproto.ClientMessageDataUnionData32New([]uint32{0, 2, 0, 0, 0}),
+	}
+	if err := xproto.SendEventChecked(h.conn, false, child, xproto.EventMaskNoEvent, string(event.Bytes())).Check(); err != nil {
+		t.Fatal(err)
+	}
+	w.Pump(64)
+	if focusOut != 1 {
+		t.Fatalf("XEMBED_WINDOW_DEACTIVATE emitted %d focus-out events, want 1", focusOut)
+	}
+}
+
 func TestX11ChildPresentAndEvents(t *testing.T) {
 	h := newX11Host(t)
 	var events []Event
