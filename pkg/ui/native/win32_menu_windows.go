@@ -3,7 +3,6 @@
 package native
 
 import (
-	"errors"
 	"fmt"
 	"image"
 	"unsafe"
@@ -54,12 +53,18 @@ func (m *HWNDMenuOwner) popupMenu(items []MenuItem, at image.Point, atPointer bo
 	}
 	ids := win32MenuCommands(items)
 	cmd := uintptr(0)
-	var build func([]MenuItem) uintptr
-	build = func(items []MenuItem) uintptr {
-		menu, _, _ := procCreatePopupMenu.Call()
+	var build func([]MenuItem) (uintptr, error)
+	build = func(items []MenuItem) (uintptr, error) {
+		menu, _, err := procCreatePopupMenu.Call()
 		if menu == 0 {
-			return 0
+			return 0, fmt.Errorf("native: CreatePopupMenu: %w", err)
 		}
+		complete := false
+		defer func() {
+			if !complete {
+				procDestroyMenu.Call(menu)
+			}
+		}()
 		for _, it := range items {
 			label := utf16Ptr(it.Label)
 			var flags uintptr = mfString
@@ -69,27 +74,37 @@ func (m *HWNDMenuOwner) popupMenu(items []MenuItem, at image.Point, atPointer bo
 			if it.Checked {
 				flags |= mfChecked
 			}
+			var id uintptr
 			switch {
 			case it.Separator:
-				procAppendMenuW.Call(menu, mfSeparator, 0, 0)
+				flags, label = mfSeparator, nil
 			case len(it.Items) > 0:
-				sub := build(it.Items)
-				if sub != 0 {
-					procAppendMenuW.Call(menu, flags|mfPopup, sub, uintptr(unsafe.Pointer(label)))
+				sub, err := build(it.Items)
+				if err != nil {
+					return 0, err
 				}
+				flags |= mfPopup
+				id = sub
 			default:
 				cmd++
-				procAppendMenuW.Call(menu, flags, cmd, uintptr(unsafe.Pointer(label)))
-				if it.Radio && it.Checked {
-					procCheckMenuRadioItem.Call(menu, cmd, cmd, cmd, 0) // MF_BYCOMMAND
+				id = cmd
+			}
+			if r, _, err := procAppendMenuW.Call(menu, flags, id, uintptr(unsafe.Pointer(label))); r == 0 {
+				if flags&mfPopup != 0 {
+					procDestroyMenu.Call(id)
 				}
+				return 0, fmt.Errorf("native: AppendMenuW: %w", err)
+			}
+			if it.Radio && it.Checked && flags&(mfPopup|mfSeparator) == 0 {
+				procCheckMenuRadioItem.Call(menu, id, id, id, 0) // MF_BYCOMMAND
 			}
 		}
-		return menu
+		complete = true
+		return menu, nil
 	}
-	menu := build(items)
-	if menu == 0 {
-		return -1, errors.New("native: CreatePopupMenu failed")
+	menu, err := build(items)
+	if err != nil {
+		return -1, err
 	}
 	defer procDestroyMenu.Call(menu) // destroys the submenus too
 	pt := win32Pt{int32(at.X), int32(at.Y)}
