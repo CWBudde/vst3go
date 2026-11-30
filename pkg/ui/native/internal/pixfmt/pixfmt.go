@@ -10,7 +10,7 @@ import (
 // Visual describes an X11 TrueColor ZPixmap layout.
 type Visual struct {
 	Depth          uint8 // significant bits per pixel
-	BitsPerPixel   uint8 // 16, 24 or 32
+	BitsPerPixel   uint8 // 8, 16, 24 or 32
 	ScanlinePad    uint8 // row alignment in bits: 8, 16 or 32
 	MSBFirst       bool  // image byte order
 	Red, Green, Bl uint32
@@ -79,7 +79,7 @@ func (v Visual) Pixel(r, g, b uint8) uint32 {
 // which must hold height*Stride(width) bytes. Only rows [y0, y1) are written.
 func (v Visual) Convert(dst []byte, src *image.RGBA, width, height, y0, y1 int) error {
 	bpp := int(v.BitsPerPixel)
-	if bpp != 16 && bpp != 24 && bpp != 32 {
+	if bpp != 8 && bpp != 16 && bpp != 24 && bpp != 32 {
 		return ErrFormat
 	}
 	stride := v.Stride(width)

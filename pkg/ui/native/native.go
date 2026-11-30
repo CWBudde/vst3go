@@ -70,6 +70,10 @@ type Options struct {
 	Title   string
 	Input   InputMask
 	Handler Handler
+	// X11Passive creates a display-only X11 child. The child selects no
+	// events, maps when the first frame is ready, and keeps its pixels in
+	// the X server for repaint without Pump.
+	X11Passive bool
 }
 
 // Cursor is a pointer shape.
@@ -209,7 +213,8 @@ func (w *Window) PresentRect(img *image.RGBA, r image.Rectangle) error {
 	return w.backend.present(img, r.Intersect(img.Bounds()))
 }
 
-// Resize changes the child's size in host units.
+// Resize changes the child's size in host units. A passive X11 child resizes
+// when the next Present or PresentRect installs a frame at the new size.
 func (w *Window) Resize(s Size) error {
 	if w.closed {
 		return ErrClosed
@@ -220,7 +225,8 @@ func (w *Window) Resize(s Size) error {
 	return w.backend.resize(s)
 }
 
-// Size returns the child's size in host units.
+// Size returns the child's size in host units, including a pending resize
+// for a passive X11 child.
 func (w *Window) Size() Size {
 	if w.closed {
 		return Size{}

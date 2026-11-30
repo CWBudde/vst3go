@@ -41,6 +41,7 @@ func TestConvertMatchesGenericPath(t *testing.T) {
 		{Depth: 32, BitsPerPixel: 32, ScanlinePad: 32, Red: 0xff0000, Green: 0xff00, Bl: 0xff},
 		{Depth: 24, BitsPerPixel: 32, ScanlinePad: 32, MSBFirst: true, Red: 0xff0000, Green: 0xff00, Bl: 0xff},
 		{Depth: 16, BitsPerPixel: 16, ScanlinePad: 32, Red: 0xf800, Green: 0x07e0, Bl: 0x001f},
+		{Depth: 8, BitsPerPixel: 8, ScanlinePad: 32, Red: 0x07, Green: 0x38, Bl: 0xc0},
 		{Depth: 16, BitsPerPixel: 16, ScanlinePad: 32, MSBFirst: true, Red: 0xf800, Green: 0x07e0, Bl: 0x001f},
 		{Depth: 24, BitsPerPixel: 24, ScanlinePad: 32, Red: 0xff, Green: 0xff00, Bl: 0xff0000},
 		{Depth: 30, BitsPerPixel: 32, ScanlinePad: 32, Red: 0x3ff00000, Green: 0x000ffc00, Bl: 0x000003ff},

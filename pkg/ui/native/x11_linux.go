@@ -22,6 +22,7 @@ var quietXGB = sync.OnceFunc(func() { xgb.Logger = log.New(io.Discard, "", 0) })
 
 const (
 	maxClipboardBytes = 65536
+	x11SizeMask       = xproto.ConfigWindowWidth | xproto.ConfigWindowHeight
 	x11BaseEvents     = xproto.EventMaskExposure | xproto.EventMaskStructureNotify |
 		xproto.EventMaskButtonPress | xproto.EventMaskButtonRelease |
 		xproto.EventMaskButtonMotion | xproto.EventMaskFocusChange
@@ -57,6 +58,7 @@ type x11Window struct {
 	height  int
 	input   InputMask
 	dead    bool
+	passive bool
 	popup   bool
 	popups  []*Window
 	frame   []byte // converted pixels of the last presented frame
@@ -78,6 +80,18 @@ func openBackend(w *Window, platform Platform, parent uintptr, o Options) (backe
 	conn, err := xgb.NewConn()
 	if err != nil {
 		return nil, err
+	}
+	if o.X11Passive {
+		// A host can send XEmbed messages directly even with no events
+		// selected. Keep xgb's queue from blocking the reader and replies.
+		go func() {
+			for {
+				event, err := conn.WaitForEvent()
+				if event == nil && err == nil {
+					return
+				}
+			}
+		}()
 	}
 	d := &x11Display{conn: conn, windows: map[xproto.Window]*x11Window{}, cursors: map[Cursor]xproto.Cursor{}}
 	x, err := d.openChild(w, xproto.Window(parent), o)
@@ -115,8 +129,10 @@ func (d *x11Display) openChild(w *Window, parent xproto.Window, o Options) (*x11
 	}
 	d.colormap = attr.Colormap
 	d.maxRows = int(setup.MaximumRequestLength)*4 - 24
-	if err := d.loadKeymap(setup); err != nil {
-		return nil, err
+	if !o.X11Passive {
+		if err := d.loadKeymap(setup); err != nil {
+			return nil, err
+		}
 	}
 	d.internAtoms()
 
@@ -124,7 +140,7 @@ func (d *x11Display) openChild(w *Window, parent xproto.Window, o Options) (*x11
 	if err != nil {
 		return nil, err
 	}
-	x := &x11Window{d: d, w: w, id: id, input: o.Input}
+	x := &x11Window{d: d, w: w, id: id, input: o.Input, passive: o.X11Passive}
 	// Match XCreateSimpleWindow: parent's depth and visual, black
 	// background and border.
 	if err := xproto.CreateWindowChecked(c, 0, id, parent, 0, 0, uint16(o.Size.Width), uint16(o.Size.Height), 0,
@@ -133,15 +149,24 @@ func (d *x11Display) openChild(w *Window, parent xproto.Window, o Options) (*x11
 		return nil, ErrParentGone
 	}
 	d.windows[id] = x
-	x.setTitle(o.Title)
+	if err := x.setTitle(o.Title); err != nil {
+		return nil, err
+	}
 	info := []byte{0, 0, 0, 0, 1, 0, 0, 0} // XEmbed version 0, XEMBED_MAPPED
-	xproto.ChangeProperty(c, xproto.PropModeReplace, id, d.atoms.embedInfo, d.atoms.embedInfo, 32, 2, info)
+	if err := x.setProperty(d.atoms.embedInfo, d.atoms.embedInfo, 32, 2, info); err != nil {
+		return nil, err
+	}
 	if err := x.makeGC(); err != nil {
+		if x.passive {
+			return nil, x.childError(err)
+		}
 		x.close()
 		return nil, err
 	}
 	x.width, x.height = int(o.Size.Width), int(o.Size.Height)
-	xproto.MapWindow(c, id)
+	if !x.passive {
+		xproto.MapWindow(c, id)
+	}
 	return x, nil
 }
 
@@ -217,6 +242,9 @@ func (d *x11Display) internAtoms() {
 }
 
 func (x *x11Window) eventMask() uint32 {
+	if x.passive {
+		return xproto.EventMaskNoEvent
+	}
 	if x.popup {
 		return xproto.EventMaskExposure | xproto.EventMaskPointerMotion | xproto.EventMaskButtonPress |
 			xproto.EventMaskButtonRelease | xproto.EventMaskKeyPress | xproto.EventMaskKeyRelease
@@ -227,11 +255,21 @@ func (x *x11Window) eventMask() uint32 {
 	return x11BaseEvents
 }
 
-func (x *x11Window) setTitle(title string) {
-	if title != "" {
-		xproto.ChangeProperty(x.d.conn, xproto.PropModeReplace, x.id, x.d.atoms.wmName, xproto.AtomString, 8,
-			uint32(len(title)), []byte(title))
+func (x *x11Window) setTitle(title string) error {
+	if title == "" {
+		return nil
 	}
+	return x.setProperty(x.d.atoms.wmName, xproto.AtomString, 8, uint32(len(title)), []byte(title))
+}
+
+func (x *x11Window) setProperty(property, kind xproto.Atom, format byte, count uint32, data []byte) error {
+	c := x.d.conn
+	if x.passive {
+		return x.childError(xproto.ChangePropertyChecked(c, xproto.PropModeReplace, x.id, property, kind,
+			format, count, data).Check())
+	}
+	xproto.ChangeProperty(c, xproto.PropModeReplace, x.id, property, kind, format, count, data)
+	return nil
 }
 
 func (x *x11Window) makeGC() error {
@@ -249,6 +287,9 @@ func (x *x11Window) present(img *image.RGBA, r image.Rectangle) error {
 	}
 	v := x.d.visual
 	stride := v.Stride(x.width)
+	if x.passive && stride > x.d.maxRows {
+		return errors.New("native: X11 frame row exceeds request size")
+	}
 	if len(x.frame) != stride*x.height {
 		x.frame = make([]byte, stride*x.height)
 		x.frameOK = false
@@ -261,19 +302,81 @@ func (x *x11Window) present(img *image.RGBA, r image.Rectangle) error {
 	if err := v.Convert(x.frame, img, x.width, x.height, y0, y1); err != nil {
 		return err
 	}
+	if x.passive {
+		err := x.presentBackground()
+		x.frameOK = err == nil
+		return err
+	}
 	x.frameOK = true
-	x.put(y0, y1)
-	return nil
+	return x.put(xproto.Drawable(x.id), y0, y1)
 }
 
 // put sends rows [y0, y1) of the cached frame in strips that fit a request.
-func (x *x11Window) put(y0, y1 int) {
+func (x *x11Window) put(dst xproto.Drawable, y0, y1 int) error {
 	stride := x.d.visual.Stride(x.width)
 	rows := max(1, x.d.maxRows/stride)
+	var checks []xproto.PutImageCookie
 	for y := y0; y < y1; y += rows {
 		n := min(rows, y1-y)
-		xproto.PutImage(x.d.conn, xproto.ImageFormatZPixmap, xproto.Drawable(x.id), x.gc,
-			uint16(x.width), uint16(n), 0, int16(y), 0, x.d.depth, x.frame[y*stride:(y+n)*stride])
+		pixels := x.frame[y*stride : (y+n)*stride]
+		if x.passive {
+			checks = append(checks, xproto.PutImageChecked(x.d.conn, xproto.ImageFormatZPixmap, dst, x.gc,
+				uint16(x.width), uint16(n), 0, int16(y), 0, x.d.depth, pixels))
+		} else {
+			xproto.PutImage(x.d.conn, xproto.ImageFormatZPixmap, dst, x.gc,
+				uint16(x.width), uint16(n), 0, int16(y), 0, x.d.depth, pixels)
+		}
+	}
+	// Queue all strips before the first Check synchronizes with the server.
+	for _, check := range checks {
+		if err := check.Check(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// presentBackground installs a complete frame as the server's window
+// background. The server repaints from it when the window is exposed or cleared.
+func (x *x11Window) presentBackground() error {
+	c := x.d.conn
+	pixmap, err := xproto.NewPixmapId(c)
+	if err != nil {
+		return err
+	}
+	if err := xproto.CreatePixmapChecked(c, x.d.depth, pixmap, xproto.Drawable(x.id),
+		uint16(x.width), uint16(x.height)).Check(); err != nil {
+		return x.childError(err)
+	}
+	// The server retains the pixmap after its ID is freed as long as a
+	// window uses it as its background.
+	defer func() { _ = xproto.FreePixmapChecked(c, pixmap).Check() }()
+	if err := x.put(xproto.Drawable(pixmap), 0, x.height); err != nil {
+		return err
+	}
+	if err := xproto.ChangeWindowAttributesChecked(c, x.id, xproto.CwBackPixmap, []uint32{uint32(pixmap)}).Check(); err != nil {
+		return x.childError(err)
+	}
+	// Have the resized background ready before changing the geometry or mapping.
+	if err := xproto.ConfigureWindowChecked(c, x.id, x11SizeMask,
+		[]uint32{uint32(x.width), uint32(x.height)}).Check(); err != nil {
+		return x.childError(err)
+	}
+	if err := xproto.MapWindowChecked(c, x.id).Check(); err != nil {
+		return x.childError(err)
+	}
+	return x.childError(xproto.ClearAreaChecked(c, false, x.id, 0, 0, 0, 0).Check())
+}
+
+// childError translates errors from requests targeting the child window,
+// including when the host destroys the parent between requests.
+func (x *x11Window) childError(err error) error {
+	switch err.(type) {
+	case xproto.WindowError, xproto.DrawableError:
+		x.dead = true
+		return ErrParentGone
+	default:
+		return err
 	}
 }
 
@@ -281,13 +384,19 @@ func (x *x11Window) resize(s Size) error {
 	if x.dead {
 		return ErrParentGone
 	}
+	if x.passive {
+		if _, err := xproto.GetWindowAttributes(x.d.conn, x.id).Reply(); err != nil {
+			return x.childError(err)
+		}
+	}
 	if int(s.Width) == x.width && int(s.Height) == x.height {
 		return nil
 	}
 	x.width, x.height = int(s.Width), int(s.Height)
 	x.frameOK = false
-	xproto.ConfigureWindow(x.d.conn, x.id, xproto.ConfigWindowWidth|xproto.ConfigWindowHeight,
-		[]uint32{uint32(s.Width), uint32(s.Height)})
+	if !x.passive {
+		xproto.ConfigureWindow(x.d.conn, x.id, x11SizeMask, []uint32{uint32(s.Width), uint32(s.Height)})
+	}
 	return nil
 }
 
@@ -295,6 +404,9 @@ func (x *x11Window) size() Size            { return Size{int32(x.width), int32(x
 func (x *x11Window) backingScale() float64 { return 1 }
 
 func (x *x11Window) setInput(m InputMask) {
+	if x.passive {
+		return
+	}
 	x.input = m
 	if !x.dead {
 		xproto.ChangeWindowAttributes(x.d.conn, x.id, xproto.CwEventMask, []uint32{x.eventMask()})
@@ -302,7 +414,7 @@ func (x *x11Window) setInput(m InputMask) {
 }
 
 func (x *x11Window) pump(limit int) int {
-	if x.popup {
+	if x.popup || x.passive {
 		return 0
 	}
 	// xgb reads the socket on its own goroutine, so an event the server has
@@ -333,7 +445,7 @@ func (d *x11Display) handle(ev xgb.Event) {
 	case xproto.ExposeEvent:
 		if x := d.windows[e.Window]; x != nil && e.Count == 0 {
 			if x.frameOK {
-				x.put(0, x.height)
+				_ = x.put(xproto.Drawable(x.id), 0, x.height)
 			}
 			x.w.dispatch(Event{Kind: EventExpose})
 		}
@@ -469,6 +581,9 @@ func (d *x11Display) key(win xproto.Window, code xproto.Keycode, state uint16, k
 }
 
 func (x *x11Window) capture() bool {
+	if x.passive {
+		return false
+	}
 	r, err := xproto.GrabPointer(x.d.conn, false, x.id, xproto.EventMaskButtonMotion|xproto.EventMaskButtonRelease,
 		xproto.GrabModeAsync, xproto.GrabModeAsync, 0, 0, xproto.TimeCurrentTime).Reply()
 	return err == nil && r.Status == xproto.GrabStatusSuccess
@@ -479,6 +594,9 @@ func (x *x11Window) releaseCapture() {
 }
 
 func (x *x11Window) focus() {
+	if x.passive {
+		return
+	}
 	if x.embedder != 0 {
 		ev := xproto.ClientMessageEvent{Format: 32, Window: x.embedder, Type: x.d.atoms.embed,
 			Data: xproto.ClientMessageDataUnionData32New([]uint32{0, 3, 0, 0, 0})} // XEMBED_REQUEST_FOCUS
@@ -556,6 +674,9 @@ func (x *x11Window) setCursor(c Cursor) {
 }
 
 func (x *x11Window) setClipboardText(text string) error {
+	if x.passive {
+		return ErrUnsupported
+	}
 	if x.dead || text == "" || len(text) > maxClipboardBytes {
 		return errors.New("native: clipboard text empty or too long")
 	}
@@ -583,6 +704,9 @@ func (x *x11Window) requestPaste(target xproto.Atom) {
 }
 
 func (x *x11Window) requestClipboardText() {
+	if x.passive {
+		return
+	}
 	if x.dead {
 		x.w.dispatch(Event{Kind: EventClipboard})
 		return
@@ -676,6 +800,9 @@ func latin1String(b []byte) string {
 }
 
 func (x *x11Window) openPopup(owner *Window, o PopupOptions) (*Window, error) {
+	if x.passive {
+		return nil, ErrUnsupported
+	}
 	if x.dead {
 		return nil, ErrParentGone
 	}
@@ -711,7 +838,7 @@ func (x *x11Window) openPopup(owner *Window, o PopupOptions) (*Window, error) {
 	}
 	w.backend = p
 	d.windows[id] = p
-	p.setTitle(o.Title)
+	_ = p.setTitle(o.Title) // interactive windows set the title asynchronously
 	if err := p.makeGC(); err != nil {
 		p.close()
 		return nil, err
@@ -772,8 +899,12 @@ func (x *x11Window) close() {
 		p.Close()
 	}
 	if !x.dead {
-		xproto.DestroyWindow(d.conn, x.id)
-		_, _ = xproto.GetInputFocus(d.conn).Reply() // flush before closing
+		if x.passive {
+			_ = xproto.DestroyWindowChecked(d.conn, x.id).Check()
+		} else {
+			xproto.DestroyWindow(d.conn, x.id)
+			_, _ = xproto.GetInputFocus(d.conn).Reply() // flush before closing
+		}
 	}
 	x.dead = true
 	d.conn.Close() // also releases the GC, cursors and font
