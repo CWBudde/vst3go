@@ -55,7 +55,7 @@ type win32Window struct {
 	presenting bool // our own UpdateWindow paints without EventExpose
 	releasing  bool // our own ReleaseCapture loses capture without event
 	tracking   bool // TME_LEAVE is armed
-	menuOpen   bool // TrackPopupMenuEx is running
+	menu       HWNDMenuOwner
 	lastMove   [2]uintptr
 	moved      bool
 	cursor     Cursor
@@ -132,6 +132,7 @@ func (x *win32Window) create(exStyle, style uintptr, px, py int, parent uintptr,
 		return fmt.Errorf("native: CreateWindowExW: %w", err)
 	}
 	x.hwnd = hwnd
+	x.menu.hwnd = hwnd
 	return nil
 }
 
@@ -183,6 +184,7 @@ func (x *win32Window) message(msg uint32, wp, lp uintptr) (uintptr, bool) {
 	switch msg {
 	case wmNCDestroy:
 		x.dead = true
+		x.menu.Close()
 		win32Mu.Lock()
 		delete(win32Windows, x.id)
 		win32Mu.Unlock()
@@ -671,67 +673,10 @@ func (x *win32Window) popupMenu(items []MenuItem, at image.Point) (int, error) {
 	if x.dead {
 		return -1, ErrParentGone
 	}
-	ids := win32MenuCommands(items)
-	cmd := uintptr(0)
-	var build func([]MenuItem) uintptr
-	build = func(items []MenuItem) uintptr {
-		menu, _, _ := procCreatePopupMenu.Call()
-		if menu == 0 {
-			return 0
-		}
-		for _, it := range items {
-			label := uintptr(unsafe.Pointer(utf16Ptr(it.Label)))
-			var flags uintptr = mfString
-			if it.Disabled {
-				flags |= mfGrayed
-			}
-			if it.Checked {
-				flags |= mfChecked
-			}
-			switch {
-			case it.Separator:
-				procAppendMenuW.Call(menu, mfSeparator, 0, 0)
-			case len(it.Items) > 0:
-				sub := build(it.Items)
-				if sub != 0 {
-					procAppendMenuW.Call(menu, flags|mfPopup, sub, label)
-				}
-			default:
-				cmd++
-				procAppendMenuW.Call(menu, flags, cmd, label)
-				if it.Radio && it.Checked {
-					procCheckMenuRadioItem.Call(menu, cmd, cmd, cmd, 0) // MF_BYCOMMAND
-				}
-			}
-		}
-		return menu
-	}
-	menu := build(items)
-	if menu == 0 {
-		return -1, errors.New("native: CreatePopupMenu failed")
-	}
-	defer procDestroyMenu.Call(menu) // destroys the submenus too
-	pt := win32Pt{int32(at.X), int32(at.Y)}
-	procClientToScreen.Call(x.hwnd, uintptr(unsafe.Pointer(&pt)))
-	x.menuOpen = true
-	r, _, _ := procTrackPopupMenuEx.Call(menu, tpmReturnCmd|tpmRightButton|tpmNoNotify,
-		uintptr(pt.X), uintptr(pt.Y), x.hwnd, 0)
-	x.menuOpen = false
-	if x.w.closed || x.gone() {
-		return -1, ErrClosed
-	}
-	if r == 0 || int(r) >= len(ids) {
-		return -1, nil
-	}
-	return ids[r], nil
+	return x.menu.PopupMenu(items, at)
 }
 
-// cancelMenu ends the thread's active menu, which is ours while menuOpen.
-func (x *win32Window) cancelMenu() {
-	if x.menuOpen {
-		procEndMenu.Call()
-	}
-}
+func (x *win32Window) cancelMenu() { x.menu.cancel() }
 
 func (x *win32Window) alert(title, text string) error {
 	if x.dead {
@@ -786,6 +731,7 @@ func (x *win32Window) alive() bool {
 func (x *win32Window) native() uintptr { return x.hwnd }
 
 func (x *win32Window) close() {
+	x.menu.Close()
 	for _, p := range append([]*Window(nil), x.popups...) {
 		p.Close()
 	}

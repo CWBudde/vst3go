@@ -644,7 +644,7 @@ func TestWin32MenuAlertDialog(t *testing.T) {
 	}
 
 	// Closing the window inside the menu loop reports ErrClosed.
-	stop = later(func() bool { w.Close(); procEndMenu.Call(); return true })
+	stop = later(func() bool { w.Close(); return true })
 	id, err = w.PopupMenu(items, image.Pt(5, 5))
 	stop()
 	if id != -1 || !errors.Is(err, ErrClosed) {
