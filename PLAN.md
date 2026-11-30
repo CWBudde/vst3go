@@ -3791,8 +3791,8 @@ Objective-C, not even for one platform.
 #### 7.8.8 Editor C removal
 
 Every editor becomes Go only (see [7.8](#78-original-editor-parity)). The
-companion's editors still carry about 49,100 lines of C and Objective-C in
-441 files outside `testdata`: 88 plugins plus `internal/convoeditor`,
+companion's editors still carry about 47,800 lines of C and Objective-C in
+433 files outside `testdata`: 88 plugins plus `internal/convoeditor`,
 `internal/fixedpanel` and `internal/winstockscroll`. They cover windows,
 presentation, input, text and native controls. Move them onto
 `pkg/ui/native` and `editorkit` so that each editor is a single Go editor
@@ -3808,7 +3808,7 @@ must be an old bug or a documented approximation in the product's
 
 - [x] Add `scripts/check-editor-c.sh` to the companion with an allow-list of
       the remaining editor C files, run it in CI and only ever shrink the list.
-      441 files remain (2026-11-29).
+      433 files remain (2026-11-30).
 - [x] Port `internal/davpanel`'s X11 window and drawn menu. Lightweight Gate
       and SubBoost give byte-identical X11 captures and gesture traces with the
       old C and the new Go path.
@@ -3866,7 +3866,16 @@ Shared building blocks, needed before most of the plugins below:
       BUTTON in 23 files) by creating the same controls from Go through the
       companion's `internal/winstock`, as Simple Gate does (decided
       2026-11-29: Wine 11 draws them through uxtheme, which a Go-drawn copy
-      would have to emulate).
+      would have to emulate). (2026-11-30) — partial: ITA Phaser, Simple
+      Crosstalk Cancellation, Audio Amelioration and Party-Delay create
+      their SCROLLBAR, BUTTON, COMBOBOX, STATIC, trackbar, tab control and
+      status bar from Go, with GDI text, DIB blits and mouse capture through
+      `winstock`, which has Wine-run tests. The new
+      `internal/winstock/testdata/hwnd-parity.c` replays a per-plugin
+      script; under Wine 11 all 74 frames and the four edit traces are
+      byte-identical to the former C editors, and each recording repeats
+      run to run. Remaining: the other 24 stock-control editors (most still
+      have X11 or Cocoa C too) and EDIT, which none of these four use.
 - [ ] Replace the AppKit controls (NSTextField, NSPopUpButton, NSTextView,
       NSButton in 21 files) with Go-drawn ones.
 - [ ] Move the 13 `TrackPopupMenu` users to `native.PopupMenu` or a drawn
@@ -3886,6 +3895,10 @@ Plugins, grouped by the platforms whose editor is still C:
       Amelioration, Flanger, ITA Phaser, Simple Chorus, Spin Bug Lite,
       Split Harmonizer, ConvoFX, ConvoFXLite, Quadrophonics, Quadropolis,
       Simple Crosstalk Cancellation, Noise Reduction and Spectral Gate.
+      (2026-11-30) — partial: Party-Delay, Audio Amelioration, ITA Phaser
+      and Simple Crosstalk Cancellation have no editor C left; their
+      Windows editors create the original stock controls from Go (see the
+      stock-control item above).
 - [ ] X11 and Windows (10), with Cocoa already in Go: StereoMeter,
       Lightweight Feedback Compressor, Lightweight Soft Knee Compressor,
       Lightweight Soft Knee Limiter, Lightweight Upward Compressor,
