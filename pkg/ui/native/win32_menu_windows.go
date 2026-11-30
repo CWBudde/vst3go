@@ -4,6 +4,7 @@ package native
 
 import (
 	"errors"
+	"fmt"
 	"image"
 	"unsafe"
 )
@@ -33,6 +34,15 @@ func (m *HWNDMenuOwner) alive() bool {
 // PopupMenu uses the same tracking and command handling as Window.PopupMenu.
 // The point is relative to the HWND and dismissal returns -1.
 func (m *HWNDMenuOwner) PopupMenu(items []MenuItem, at image.Point) (int, error) {
+	return m.popupMenu(items, at, false)
+}
+
+// PopupMenuAtPointer opens the menu at the current screen pointer position.
+func (m *HWNDMenuOwner) PopupMenuAtPointer(items []MenuItem) (int, error) {
+	return m.popupMenu(items, image.Point{}, true)
+}
+
+func (m *HWNDMenuOwner) popupMenu(items []MenuItem, at image.Point, atPointer bool) (int, error) {
 	if m.hwnd == 0 {
 		return -1, ErrClosed
 	}
@@ -83,7 +93,11 @@ func (m *HWNDMenuOwner) PopupMenu(items []MenuItem, at image.Point) (int, error)
 	}
 	defer procDestroyMenu.Call(menu) // destroys the submenus too
 	pt := win32Pt{int32(at.X), int32(at.Y)}
-	if r, _, _ := procClientToScreen.Call(m.hwnd, uintptr(unsafe.Pointer(&pt))); r == 0 {
+	if atPointer {
+		if r, _, err := procGetCursorPos.Call(uintptr(unsafe.Pointer(&pt))); r == 0 {
+			return -1, fmt.Errorf("native: GetCursorPos: %w", err)
+		}
+	} else if r, _, _ := procClientToScreen.Call(m.hwnd, uintptr(unsafe.Pointer(&pt))); r == 0 {
 		return -1, ErrParentGone
 	}
 	m.tracking = true
