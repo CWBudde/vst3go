@@ -682,10 +682,27 @@ func (x *win32Window) alert(title, text string) error {
 	if x.dead {
 		return ErrParentGone
 	}
-	procMessageBoxW.Call(x.root(), uintptr(unsafe.Pointer(utf16Ptr(text))),
-		uintptr(unsafe.Pointer(utf16Ptr(title))), mbOK|mbIconInformation)
+	err := AlertForHWND(x.root(), title, text)
 	if x.w.closed || x.gone() {
 		return ErrClosed
+	}
+	return err
+}
+
+// AlertForHWND shows the same native information box as Window.Alert for
+// an existing window. Call it on the HWND's thread. It runs a nested loop
+// and the owner may be closed before the dialog returns.
+func AlertForHWND(hwnd uintptr, title, text string) error {
+	if r, _, _ := procIsWindow.Call(hwnd); r == 0 {
+		return ErrParentGone
+	}
+	r, _, err := procMessageBoxW.Call(hwnd, uintptr(unsafe.Pointer(utf16Ptr(text))),
+		uintptr(unsafe.Pointer(utf16Ptr(title))), mbOK|mbIconInformation)
+	if live, _, _ := procIsWindow.Call(hwnd); live == 0 {
+		return ErrClosed
+	}
+	if r == 0 {
+		return fmt.Errorf("native: MessageBoxW: %w", err)
 	}
 	return nil
 }
