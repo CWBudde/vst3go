@@ -573,7 +573,8 @@ func (d *x11Display) key(win xproto.Window, code xproto.Keycode, state uint16, k
 		return
 	}
 	sym := d.keymap.lookup(int(code), state)
-	e := Event{Kind: kind, Key: keysymKey(sym), Mods: x11Modifiers(state), RawKey: sym, RawState: uint32(state)}
+	e := Event{Kind: kind, Key: keysymKey(sym), Mods: x11Modifiers(state),
+		RawKey: sym, x11Keycode: uint32(code), RawState: uint32(state)}
 	if state&xControlMask == 0 {
 		e.Rune = keysymRune(sym)
 	}

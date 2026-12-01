@@ -137,4 +137,10 @@ type Event struct {
 	// Text and Ok carry an EventClipboard result.
 	Text string
 	Ok   bool
+
+	x11Keycode uint32
 }
+
+// X11Keycode returns the hardware keycode for X11 key events. It returns
+// zero for other events and platforms.
+func (e Event) X11Keycode() uint32 { return e.x11Keycode }

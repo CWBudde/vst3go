@@ -232,6 +232,58 @@ func TestX11ChildPresentAndEvents(t *testing.T) {
 		t.Fatalf("wheel = %+v", e)
 	}
 
+	// Physical shifted keys retain the X11 keycode on both edges.
+	setup := xproto.Setup(h.conn)
+	first, count := setup.MinKeycode, byte(setup.MaxKeycode-setup.MinKeycode+1)
+	mapping, err := xproto.GetKeyboardMapping(h.conn, first, count).Reply()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var digit byte
+	width := int(mapping.KeysymsPerKeycode)
+	if width >= 2 {
+		for i := range int(count) {
+			if symbols := mapping.Keysyms[i*width:]; symbols[0] == '1' && symbols[1] == '!' {
+				digit = byte(first) + byte(i)
+				break
+			}
+		}
+	}
+	mods, err := xproto.GetModifierMapping(h.conn).Reply()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if digit != 0 && mods.KeycodesPerModifier != 0 && mods.Keycodes[0] != 0 {
+		if err := xproto.SetInputFocusChecked(h.conn, xproto.InputFocusParent, xproto.Window(w.Native()), xproto.TimeCurrentTime).Check(); err != nil {
+			t.Fatal(err)
+		}
+		shift := byte(mods.Keycodes[0]) // The first modifier group is Shift.
+		events = nil
+		h.fake(xproto.KeyPress, shift, 0, 0)
+		h.fake(xproto.KeyPress, digit, 0, 0)
+		h.fake(xproto.KeyRelease, digit, 0, 0)
+		h.fake(xproto.KeyRelease, shift, 0, 0)
+		var keys []Event
+		pumpUntil(t, []*Window{w}, func() bool {
+			keys = keys[:0]
+			for _, event := range events {
+				if event.Kind == EventKeyDown || event.Kind == EventKeyUp {
+					keys = append(keys, event)
+				}
+			}
+			return len(keys) >= 4
+		})
+		if len(keys) != 4 {
+			t.Fatalf("physical key event count = %d, want 4: %+v", len(keys), events)
+		}
+		for i, kind := range []EventKind{EventKeyDown, EventKeyUp} {
+			e := keys[i+1]
+			if e.Kind != kind || e.X11Keycode() != uint32(digit) || e.RawKey != '!' || e.RawState&xproto.KeyButMaskShift == 0 {
+				t.Fatalf("physical key event = %+v, want kind %v, X11 keycode %d, keysym ! and Shift", e, kind, digit)
+			}
+		}
+	}
+
 	if err := w.Resize(Size{240, 130}); err != nil || w.Size() != (Size{240, 130}) {
 		t.Fatalf("resize: %v %v", err, w.Size())
 	}
