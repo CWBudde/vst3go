@@ -113,6 +113,12 @@ func newComponent(processor Processor) *componentImpl {
 // IComponent implementation
 func (c *componentImpl) Initialize(_ interface{}) error {
 	c.traceHostCall("IComponent.initialize", 0, 0, 0, 0)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	// A host can initialize the same component after termination. A new
+	// initialization attempt can acquire resources requiring cleanup.
+	c.terminated = false
 	if err := c.processor.Initialize(48000, c.maxBlockSize); err != nil {
 		return err
 	}
