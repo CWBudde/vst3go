@@ -41,7 +41,7 @@ type x11Display struct {
 	maxRows  int // request size limit, in bytes per PutImage
 	keymap   x11Keymap
 	atoms    struct {
-		embed, embedInfo, clipboard, utf8, targets, paste, wmName xproto.Atom
+		embed, embedInfo, clipboard, utf8, paste, wmName xproto.Atom
 	}
 	windows map[xproto.Window]*x11Window
 	cursors map[Cursor]xproto.Cursor
@@ -93,7 +93,6 @@ type x11Window struct {
 	frameOK bool
 
 	embedder       xproto.Window
-	copied         string
 	pasteRequestor xproto.Window
 	pasteTarget    xproto.Atom
 }
@@ -254,13 +253,13 @@ func (d *x11Display) loadKeymap(setup *xproto.SetupInfo) error {
 }
 
 func (d *x11Display) internAtoms() {
-	names := []string{"_XEMBED", "_XEMBED_INFO", "CLIPBOARD", "UTF8_STRING", "TARGETS", "VST3GO_NATIVE_PASTE"}
+	names := []string{"_XEMBED", "_XEMBED_INFO", "CLIPBOARD", "UTF8_STRING", "VST3GO_NATIVE_PASTE"}
 	cookies := make([]xproto.InternAtomCookie, len(names))
 	for i, n := range names {
 		cookies[i] = xproto.InternAtom(d.conn, false, uint16(len(n)), n)
 	}
 	atoms := []*xproto.Atom{&d.atoms.embed, &d.atoms.embedInfo, &d.atoms.clipboard, &d.atoms.utf8,
-		&d.atoms.targets, &d.atoms.paste}
+		&d.atoms.paste}
 	for i, c := range cookies {
 		if r, err := c.Reply(); err == nil {
 			*atoms[i] = r.Atom
@@ -499,17 +498,10 @@ func (d *x11Display) handle(ev xgb.Event) {
 	}
 }
 
-// handleSystem routes the clipboard, XEmbed, focus and lifecycle events.
+// handleSystem routes the paste, XEmbed, focus and lifecycle events. Editor
+// windows never own a selection; x11Clipboard does.
 func (d *x11Display) handleSystem(ev xgb.Event) {
 	switch e := ev.(type) {
-	case xproto.SelectionRequestEvent:
-		if x := d.windows[e.Owner]; x != nil {
-			x.supplyClipboard(e)
-		}
-	case xproto.SelectionClearEvent:
-		if x := d.windows[e.Owner]; x != nil && e.Selection == d.atoms.clipboard {
-			x.copied = ""
-		}
 	case xproto.SelectionNotifyEvent:
 		for _, x := range d.windows {
 			if x.pasteRequestor != 0 && x.pasteRequestor == e.Requestor {
@@ -833,6 +825,8 @@ func (x *x11Window) setCursor(c Cursor) {
 	xproto.ChangeWindowAttributes(d.conn, x.id, xproto.CwCursor, []uint32{uint32(cur)})
 }
 
+// setClipboardText hands text to the process-wide owner, which keeps it on
+// the clipboard after the editor closes.
 func (x *x11Window) setClipboardText(text string) error {
 	if x.passive {
 		return ErrUnsupported
@@ -840,14 +834,7 @@ func (x *x11Window) setClipboardText(text string) error {
 	if x.dead || text == "" || len(text) > maxClipboardBytes {
 		return errors.New("native: clipboard text empty or too long")
 	}
-	c := x.d.conn
-	xproto.SetSelectionOwner(c, x.id, x.d.atoms.clipboard, xproto.TimeCurrentTime)
-	r, err := xproto.GetSelectionOwner(c, x.d.atoms.clipboard).Reply()
-	if err != nil || r.Owner != x.id {
-		return errors.New("native: clipboard ownership refused")
-	}
-	x.copied = text
-	return nil
+	return setX11Clipboard(text)
 }
 
 func (x *x11Window) discardPaste() {
@@ -885,36 +872,6 @@ func (x *x11Window) requestClipboardText() {
 	}
 	x.pasteRequestor = id
 	x.requestPaste(x.d.atoms.utf8)
-}
-
-func (x *x11Window) supplyClipboard(r xproto.SelectionRequestEvent) {
-	c := x.d.conn
-	reply := xproto.SelectionNotifyEvent{Time: r.Time, Requestor: r.Requestor, Selection: r.Selection, Target: r.Target}
-	property := r.Property
-	if property == 0 {
-		property = r.Target
-	}
-	if x.copied != "" && r.Selection == x.d.atoms.clipboard {
-		switch r.Target {
-		case x.d.atoms.targets:
-			data := make([]byte, 12)
-			for i, a := range []xproto.Atom{x.d.atoms.targets, x.d.atoms.utf8, xproto.AtomString} {
-				xgb.Put32(data[4*i:], uint32(a))
-			}
-			xproto.ChangeProperty(c, xproto.PropModeReplace, r.Requestor, property, xproto.AtomAtom, 32, 3, data)
-			reply.Property = property
-		case x.d.atoms.utf8:
-			xproto.ChangeProperty(c, xproto.PropModeReplace, r.Requestor, property, x.d.atoms.utf8, 8,
-				uint32(len(x.copied)), []byte(x.copied))
-			reply.Property = property
-		case xproto.AtomString:
-			latin1 := latin1Bytes(x.copied)
-			xproto.ChangeProperty(c, xproto.PropModeReplace, r.Requestor, property, xproto.AtomString, 8,
-				uint32(len(latin1)), latin1)
-			reply.Property = property
-		}
-	}
-	xproto.SendEvent(c, false, r.Requestor, xproto.EventMaskNoEvent, string(reply.Bytes()))
 }
 
 func (x *x11Window) receiveClipboard(e xproto.SelectionNotifyEvent) {
