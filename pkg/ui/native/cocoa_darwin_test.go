@@ -178,16 +178,21 @@ func mouse(view objc.ID, typ uint64, x, y float64, flags uint64) {
 
 func key(view objc.ID, typ uint64, code uint16, chars string, flags uint64) {
 	defer cocoaPool()()
-	wn := int64(msgU(view.Send(selWindow), objc.RegisterName("windowNumber")))
-	s := cocoaString(chars)
-	ev := keyEventWith(objc.ID(clsNSEvent),
-		objc.RegisterName("keyEventWithType:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:"),
-		typ, cgPoint{}, flags, 0, wn, 0, s, s, false, code)
+	ev := keyEvent(view.Send(selWindow), typ, code, chars, flags)
 	if typ == cocoaKeyDown {
 		view.Send(selKeyDown, ev)
 	} else {
 		view.Send(selKeyUp, ev)
 	}
+}
+
+// keyEvent returns an autoreleased key event of the window.
+func keyEvent(window objc.ID, typ uint64, code uint16, chars string, flags uint64) objc.ID {
+	wn := int64(msgU(window, objc.RegisterName("windowNumber")))
+	s := cocoaString(chars)
+	return keyEventWith(objc.ID(clsNSEvent),
+		objc.RegisterName("keyEventWithType:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:"),
+		typ, cgPoint{}, flags, 0, wn, 0, s, s, false, code)
 }
 
 func near(a, b float64) bool { return math.Abs(a-b) < 1e-6 }
@@ -575,4 +580,92 @@ func TestAllocColorKeepsColors(t *testing.T) {
 			t.Errorf("allocColor(%v) = %d %d %d", c, r, g, bl)
 		}
 	}
+}
+
+// equivalent sends a key to the window as NSApplication does before the
+// menus, and reports whether a view took it.
+func equivalent(window objc.ID, code uint16, chars string, flags uint64) bool {
+	defer cocoaPool()()
+	ev := keyEvent(window, cocoaKeyDown, code, chars, flags)
+	return msgBool(window, objc.RegisterName("performKeyEquivalent:"), ev)
+}
+
+func TestCocoaKeyEquivalent(t *testing.T) {
+	setupCocoaTest(t)
+	onMain(func() {
+		h := newTestHost()
+		defer h.close()
+		var got []Event
+		var use, closing bool
+		w, err := Open(NSView, uintptr(h.parent), Options{Size: Size{200, 100}, Input: InputKeyboard,
+			Handler: func(w *Window, e Event) bool {
+				if e.Kind != EventKeyEquivalent && e.Kind != EventKeyDown {
+					return false
+				}
+				got = append(got, e)
+				if closing {
+					w.Close()
+				}
+				return use
+			}})
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		defer w.Close()
+		// check sends Command+C and wants it at the handler or not.
+		check := func(name string, want bool) {
+			t.Helper()
+			got = nil
+			used := equivalent(h.window, 8, "c", cocoaFlagCommand)
+			if used != (want && use) {
+				t.Errorf("%s: the host was told %v", name, used)
+			}
+			if !want && len(got) != 0 {
+				t.Errorf("%s: got %+v", name, got)
+			}
+			if want && (len(got) != 1 || got[0].Kind != EventKeyEquivalent || got[0].Rune != 'c' ||
+				got[0].Mods != ModMeta || got[0].RawKey != 8 || got[0].Key != KeyNone) {
+				t.Errorf("%s: got %+v", name, got)
+			}
+		}
+		use = true
+		w.Focus()
+		check("not asked for", false)
+		w.SetInput(InputKeyboard | InputKeyEquivalents)
+		check("used", true)
+		use = false
+		check("left to the host", true)
+		use = true
+		w.SetInput(InputKeyEquivalents)
+		check("without InputKeyboard", false)
+		w.SetInput(InputKeyboard | InputKeyEquivalents)
+
+		// The letter is the layout's, not the key position's.
+		got = nil
+		equivalent(h.window, 0, "q", cocoaFlagCommand|cocoaFlagShift)
+		if len(got) != 1 || got[0].Rune != 'q' || got[0].Mods != ModMeta|ModShift {
+			t.Errorf("another layout: got %+v", got)
+		}
+		// Keys without Command stay ordinary keys.
+		got = nil
+		if equivalent(h.window, 8, "c", 0) || equivalent(h.window, 8, "\x03", cocoaFlagControl) || len(got) != 0 {
+			t.Errorf("without Command: got %+v", got)
+		}
+
+		p, err := w.OpenPopup(PopupOptions{Size: Size{20, 20}})
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		check("under a popup", false)
+		p.Close()
+
+		h.window.Send(selMakeFirstResp, objc.ID(0))
+		check("without the focus", false)
+
+		w.Focus()
+		closing = true
+		check("closed by the handler", true)
+	})
 }

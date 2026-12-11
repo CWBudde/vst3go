@@ -56,7 +56,7 @@ var (
 	objcMethodTypes      func(method uintptr) uintptr
 	objcAddMethod        func(cls objc.Class, sel objc.SEL, imp uintptr, types uintptr) bool
 	objcMsgSendSuper     func(sup *objcSuper, sel objc.SEL, args ...any) uintptr
-	objcMsgSendSuperBool func(sup *objcSuper, sel objc.SEL) bool
+	objcMsgSendSuperBool func(sup *objcSuper, sel objc.SEL, args ...any) bool
 
 	// objc_msgSend with typed signatures.
 	msgU          func(id objc.ID, sel objc.SEL, args ...any) uint64
@@ -295,6 +295,7 @@ var (
 	selDeltaY           = objc.RegisterName("deltaY")
 	selMouseLocation    = objc.RegisterName("mouseLocation")
 	selMakeFirstResp    = objc.RegisterName("makeFirstResponder:")
+	selFirstResp        = objc.RegisterName("firstResponder")
 	selDefaultCenter    = objc.RegisterName("defaultCenter")
 	selAddObserver      = objc.RegisterName("addObserver:selector:name:object:")
 	selRemoveObserver   = objc.RegisterName("removeObserver:")
@@ -378,6 +379,7 @@ var (
 	selResignFirstResp   = objc.RegisterName("resignFirstResponder")
 	selKeyDown           = objc.RegisterName("keyDown:")
 	selKeyUp             = objc.RegisterName("keyUp:")
+	selKeyEquivalent     = objc.RegisterName("performKeyEquivalent:")
 	selMouseDown         = objc.RegisterName("mouseDown:")
 	selMouseUp           = objc.RegisterName("mouseUp:")
 	selMouseDragged      = objc.RegisterName("mouseDragged:")

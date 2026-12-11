@@ -31,6 +31,11 @@ const (
 	// EventBackingChanged means the backing scale changed, for example when
 	// the window moved to another display.
 	EventBackingChanged
+	// EventKeyEquivalent is a key pressed with Command on macOS, before the
+	// menus of the host see it. Rune is the letter in the user's keyboard
+	// layout. Return false to leave the key to the host. See
+	// InputKeyEquivalents.
+	EventKeyEquivalent
 )
 
 // Button identifies a pointer button.
