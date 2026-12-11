@@ -166,7 +166,9 @@ func cocoaRegisterViewClass() error {
 	for _, s := range []objc.SEL{selIsFlipped, selIsOpaque, selAcceptsFirstResp, selBecomeFirstResp, selResignFirstResp} {
 		ok = ok && override(s, impBool)
 	}
-	ok = ok && override(selAcceptsFirstMouse, impBoolID)
+	for _, s := range []objc.SEL{selAcceptsFirstMouse, selKeyEquivalent} {
+		ok = ok && override(s, impBoolID)
+	}
 	for s := range cocoaSelectorTypes {
 		ok = ok && override(s, impVoidID)
 	}
@@ -196,8 +198,8 @@ func cocoaSuper(self objc.ID, sel objc.SEL, args ...any) uintptr {
 	return objcMsgSendSuper(&objcSuper{receiver: self, superClass: clsNSView}, sel, args...)
 }
 
-func cocoaSuperBool(self objc.ID, sel objc.SEL) bool {
-	return objcMsgSendSuperBool(&objcSuper{receiver: self, superClass: clsNSView}, sel)
+func cocoaSuperBool(self objc.ID, sel objc.SEL, args ...any) bool {
+	return objcMsgSendSuperBool(&objcSuper{receiver: self, superClass: clsNSView}, sel, args...)
 }
 
 func cocoaImpVoid(self objc.ID, cmd objc.SEL) {
@@ -254,7 +256,22 @@ func cocoaImpBool(self objc.ID, cmd objc.SEL) bool {
 }
 
 func cocoaImpBoolID(self objc.ID, cmd objc.SEL, arg objc.ID) bool {
-	return cmd == selAcceptsFirstMouse
+	defer cocoaRecover()
+	switch cmd {
+	case selAcceptsFirstMouse:
+		return true
+	case selKeyEquivalent:
+		defer cocoaPool()()
+		// The handler may close the window; keep the view alive until the
+		// method returns.
+		cocoaRetain(self)
+		defer cocoaRelease(self)
+		if c := cocoaViews[self]; c != nil && !c.dead && c.keyEquivalent(arg) {
+			return true
+		}
+		return cocoaSuperBool(self, cmd, arg)
+	}
+	return false
 }
 
 func cocoaImpVoidID(self objc.ID, cmd objc.SEL, arg objc.ID) {
@@ -452,6 +469,24 @@ func (c *cocoaWindow) key(ev objc.ID, kind EventKind) bool {
 	chars := cocoaGoString(ev.Send(selCharacters))
 	first, _ := utf8.DecodeRuneInString(chars)
 	return c.w.dispatch(Event{Kind: kind, Key: cocoaKey(code, first), Rune: cocoaKeyRune(chars, flags),
+		Repeat: msgBool(ev, selIsARepeat), Mods: cocoaModifiers(flags), RawKey: uint32(code),
+		RawState: uint32(flags)})
+}
+
+// keyEquivalent offers a key pressed with Command to the handler. AppKit asks
+// every view of the key window before it asks the menus, so only the view
+// with the focus answers.
+func (c *cocoaWindow) keyEquivalent(ev objc.ID) bool {
+	const want = InputKeyboard | InputKeyEquivalents
+	flags := msgU(ev, selModifierFlags)
+	if c.popup || c.input&want != want || c.topPopup() != nil || flags&cocoaFlagCommand == 0 ||
+		msgU(ev, selType) != cocoaKeyDown || c.view.Send(selWindow).Send(selFirstResp) != c.view {
+		return false
+	}
+	code := uint16(msgU(ev, selKeyCode))
+	chars := cocoaGoString(ev.Send(selCharacters))
+	first, _ := utf8.DecodeRuneInString(chars)
+	return c.w.dispatch(Event{Kind: EventKeyEquivalent, Key: cocoaKey(code, first), Rune: cocoaKeyRune(chars, 0),
 		Repeat: msgBool(ev, selIsARepeat), Mods: cocoaModifiers(flags), RawKey: uint32(code),
 		RawState: uint32(flags)})
 }

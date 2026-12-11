@@ -254,7 +254,8 @@ func TestX11ChildPresentAndEvents(t *testing.T) {
 		t.Fatal(err)
 	}
 	if digit != 0 && mods.KeycodesPerModifier != 0 && mods.Keycodes[0] != 0 {
-		if err := xproto.SetInputFocusChecked(h.conn, xproto.InputFocusParent, xproto.Window(w.Native()), xproto.TimeCurrentTime).Check(); err != nil {
+		if err := xproto.SetInputFocusChecked(h.conn, xproto.InputFocusParent, xproto.Window(w.Native()),
+			xproto.TimeCurrentTime).Check(); err != nil {
 			t.Fatal(err)
 		}
 		shift := byte(mods.Keycodes[0]) // The first modifier group is Shift.

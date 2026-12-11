@@ -57,6 +57,10 @@ const (
 	// InputKeyboard delivers keys and the focus changes that come with
 	// keyboard focus.
 	InputKeyboard
+	// InputKeyEquivalents adds EventKeyEquivalent to InputKeyboard while the
+	// window has the keyboard focus. It has no effect on X11 and Windows,
+	// whose hosts have no menu that takes keys from a focused child.
+	InputKeyEquivalents
 )
 
 // Handler receives events synchronously, while the window processes the
