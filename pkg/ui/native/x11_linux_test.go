@@ -322,6 +322,226 @@ func TestX11Clipboard(t *testing.T) {
 	}
 }
 
+// x11Requestor is another X client that reads and takes CLIPBOARD.
+type x11Requestor struct {
+	t         *testing.T
+	conn      *xgb.Conn
+	win       xproto.Window
+	clipboard xproto.Atom
+}
+
+func newX11Requestor(t *testing.T, h *x11Host) *x11Requestor {
+	t.Helper()
+	conn, err := xgb.NewConn()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(conn.Close)
+	win, _ := xproto.NewWindowId(conn)
+	if err := xproto.CreateWindowChecked(conn, 0, win, h.screen.Root, 0, 0, 1, 1, 0,
+		xproto.WindowClassInputOutput, 0, 0, nil).Check(); err != nil {
+		t.Fatal(err)
+	}
+	r := &x11Requestor{t: t, conn: conn, win: win}
+	r.clipboard = r.atom("CLIPBOARD")
+	return r
+}
+
+func (r *x11Requestor) atom(name string) xproto.Atom {
+	r.t.Helper()
+	a, err := xproto.InternAtom(r.conn, false, uint16(len(name)), name).Reply()
+	if err != nil {
+		r.t.Fatal(err)
+	}
+	return a.Atom
+}
+
+func (r *x11Requestor) owner() xproto.Window {
+	r.t.Helper()
+	o, err := xproto.GetSelectionOwner(r.conn, r.clipboard).Reply()
+	if err != nil {
+		r.t.Fatal(err)
+	}
+	return o.Owner
+}
+
+// convert asks the CLIPBOARD owner for target and returns the reply's type
+// and value, with ok false when the owner refused.
+func (r *x11Requestor) convert(target xproto.Atom) (kind xproto.Atom, value []byte, ok bool) {
+	r.t.Helper()
+	property := r.atom("VST3GO_TEST_PASTE")
+	xproto.ConvertSelection(r.conn, r.win, r.clipboard, target, property, xproto.TimeCurrentTime)
+	deadline := time.Now().Add(time.Second)
+	for {
+		ev, err := r.conn.PollForEvent()
+		if e, isNotify := ev.(xproto.SelectionNotifyEvent); isNotify && e.Requestor == r.win && e.Target == target {
+			if e.Property == 0 {
+				return 0, nil, false
+			}
+			p, err := xproto.GetProperty(r.conn, true, r.win, e.Property, xproto.GetPropertyTypeAny, 0,
+				maxClipboardBytes/4).Reply()
+			if err != nil {
+				r.t.Fatal(err)
+			}
+			return p.Type, p.Value, true
+		}
+		if ev == nil && err == nil {
+			if time.Now().After(deadline) {
+				r.t.Fatal("timed out waiting for SelectionNotify")
+			}
+			time.Sleep(2 * time.Millisecond)
+			roundTrip(r.conn)
+		}
+	}
+}
+
+// text converts to UTF8_STRING and fails unless the owner sends want.
+func (r *x11Requestor) text(want string) {
+	r.t.Helper()
+	kind, value, ok := r.convert(r.atom("UTF8_STRING"))
+	if !ok || kind != r.atom("UTF8_STRING") || string(value) != want {
+		r.t.Fatalf("UTF8_STRING = %v %q %v, want %q", kind, value, ok, want)
+	}
+}
+
+func x11ClipboardOwnerNow() *x11ClipboardOwner {
+	x11Clipboard.mu.Lock()
+	defer x11Clipboard.mu.Unlock()
+	return x11Clipboard.owner
+}
+
+// TestX11ClipboardOutlivesEditor checks that text copied in an editor stays
+// on the clipboard after the editor closes, and that the process-wide owner
+// shuts down when another client takes the selection.
+func TestX11ClipboardOutlivesEditor(t *testing.T) {
+	h := newX11Host(t)
+	r := newX11Requestor(t, h)
+	a, err := Open(X11, uintptr(h.parent), Options{Size: Size{50, 50}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const text = "Gain −3 dB ÄÖ" // U+2212 has no Latin-1 form
+	if err := a.SetClipboardText(text); err != nil {
+		t.Fatal(err)
+	}
+	o := x11ClipboardOwnerNow()
+	if o == nil || r.owner() != o.win {
+		t.Fatalf("CLIPBOARD owner = %#x, want the process-wide owner %p", r.owner(), o)
+	}
+	a.Close()
+
+	r.text(text)
+	kind, value, ok := r.convert(r.atom("TARGETS"))
+	if !ok || kind != xproto.AtomAtom || len(value) != 16 {
+		t.Fatalf("TARGETS = %v %v %v", kind, value, ok)
+	}
+	targets := map[xproto.Atom]bool{}
+	for i := 0; i < len(value); i += 4 {
+		targets[xproto.Atom(xgb.Get32(value[i:]))] = true
+	}
+	for _, name := range []string{"TARGETS", "UTF8_STRING", "STRING", "TEXT"} {
+		if !targets[r.atom(name)] {
+			t.Errorf("TARGETS lacks %s", name)
+		}
+	}
+	if kind, value, ok := r.convert(xproto.AtomString); !ok || kind != xproto.AtomString ||
+		string(value) != "Gain ?3 dB \xc4\xd6" {
+		t.Errorf("STRING = %v %q %v", kind, value, ok)
+	}
+	if kind, value, ok := r.convert(r.atom("TEXT")); !ok || kind != r.atom("UTF8_STRING") || string(value) != text {
+		t.Errorf("TEXT = %v %q %v", kind, value, ok)
+	}
+	if _, _, ok := r.convert(r.atom("image/png")); ok {
+		t.Error("owner supplied image/png")
+	}
+
+	// A SelectionClear while the owner still owns CLIPBOARD, such as one
+	// sent before a later copy, keeps the text.
+	stale := xproto.SelectionClearEvent{Owner: o.win, Selection: r.clipboard}
+	xproto.SendEvent(r.conn, false, o.win, xproto.EventMaskNoEvent, string(stale.Bytes()))
+	r.text(text)
+	if x11ClipboardOwnerNow() != o {
+		t.Fatal("owner replaced after a stale SelectionClear")
+	}
+
+	// Another client copies: the owner lets go and shuts down.
+	xproto.SetSelectionOwner(r.conn, r.win, r.clipboard, xproto.TimeCurrentTime)
+	select {
+	case <-o.done:
+	case <-time.After(time.Second):
+		t.Fatal("owner still running after SelectionClear")
+	}
+	if now := x11ClipboardOwnerNow(); now != nil {
+		t.Fatalf("owner after SelectionClear = %p", now)
+	}
+	if owner := r.owner(); owner != r.win {
+		t.Fatalf("CLIPBOARD owner = %#x, want the other client %#x", owner, r.win)
+	}
+}
+
+// TestX11ClipboardOwnerSharedByEditors checks that a copy in a second editor
+// replaces the text, that an editor pastes text the shared owner serves, also
+// its own, and that a copy after the owner shut down starts a new one.
+func TestX11ClipboardOwnerSharedByEditors(t *testing.T) {
+	h := newX11Host(t)
+	r := newX11Requestor(t, h)
+	var pasted []Event
+	open := func() *Window {
+		w, err := Open(X11, uintptr(h.parent), Options{Size: Size{50, 50}, Handler: func(_ *Window, e Event) bool {
+			if e.Kind == EventClipboard {
+				pasted = append(pasted, e)
+			}
+			return true
+		}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(w.Close)
+		return w
+	}
+	a, b := open(), open()
+	paste := func(w *Window, want string) {
+		t.Helper()
+		pasted = nil
+		w.RequestClipboardText()
+		pumpUntil(t, []*Window{w}, func() bool { return len(pasted) == 1 })
+		if !pasted[0].Ok || pasted[0].Text != want {
+			t.Fatalf("pasted %+v, want %q", pasted[0], want)
+		}
+	}
+
+	if err := a.SetClipboardText("first"); err != nil {
+		t.Fatal(err)
+	}
+	o := x11ClipboardOwnerNow()
+	paste(a, "first")
+	if err := b.SetClipboardText("second"); err != nil {
+		t.Fatal(err)
+	}
+	if x11ClipboardOwnerNow() != o {
+		t.Fatal("a second copy started another owner")
+	}
+	r.text("second")
+	paste(a, "second")
+	paste(b, "second")
+
+	xproto.SetSelectionOwner(r.conn, r.win, r.clipboard, xproto.TimeCurrentTime)
+	select {
+	case <-o.done:
+	case <-time.After(time.Second):
+		t.Fatal("owner still running after SelectionClear")
+	}
+	if err := b.SetClipboardText("third"); err != nil {
+		t.Fatal(err)
+	}
+	if now := x11ClipboardOwnerNow(); now == nil || now == o {
+		t.Fatalf("owner after a new copy = %p, the old one %p", now, o)
+	}
+	b.Close()
+	paste(a, "third")
+	r.text("third")
+}
+
 func TestX11PopupAndDestroyedParent(t *testing.T) {
 	h := newX11Host(t)
 	var destroyed bool

@@ -9,7 +9,8 @@
 //
 // Threading: create and use a Window only on the host UI thread, which is the
 // thread that calls IPlugView. Event handlers and timers run on that thread
-// too. Never touch a Window from another goroutine.
+// too. Never touch a Window from another goroutine. On X11 the package serves
+// copied text from a goroutine of its own, which touches no Window.
 package native
 
 import (
@@ -334,7 +335,9 @@ func (w *Window) SetCursor(c Cursor) {
 	}
 }
 
-// SetClipboardText offers text on the system clipboard.
+// SetClipboardText offers text on the system clipboard. On X11 a process-wide
+// owner with its own connection serves the text, so it stays on the clipboard
+// after the window closes, until another client copies.
 func (w *Window) SetClipboardText(text string) error {
 	if w.closed {
 		return ErrClosed
