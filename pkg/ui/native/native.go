@@ -64,8 +64,12 @@ const (
 )
 
 // Handler receives events synchronously, while the window processes the
-// native message. Return true when the event was consumed. The handler may
-// call any Window method, including Close.
+// native message. Return true when the event was consumed. A key that is not
+// consumed goes on to the host: on X11 the window sends it to the host's
+// window above it, as X propagates an unselected key, and its release and
+// auto-repeats follow the press; on macOS it travels up the responder chain;
+// on Windows it goes to DefWindowProc. The handler may call any Window
+// method, including Close.
 type Handler func(w *Window, e Event) bool
 
 // Options configures a window.
@@ -189,7 +193,8 @@ func Open(platform Platform, parent uintptr, o Options) (*Window, error) {
 }
 
 // dispatch hands e to the handler. Backends call it for every event.
-func (w *Window) dispatch(e Event) bool { //nolint:unparam // the Windows and macOS backends use the result
+// It returns the handler's result, false when nothing handled e.
+func (w *Window) dispatch(e Event) bool {
 	if w.closed || w.handler == nil {
 		return false
 	}

@@ -41,7 +41,9 @@ type Attacher interface {
 
 // HostKeys is optional Content for keys the host delivers through
 // IPlugView::onKeyDown. Windows hosts can also deliver the same key as a
-// native event; handle a key in one place only.
+// native event, and on X11 a native key the content does not use goes on to
+// the host, which may pass it back through onKeyDown; handle a key in one
+// place only.
 type HostKeys interface {
 	HostKey(k *Kit, key plugin.EditorKey, down bool) bool
 }

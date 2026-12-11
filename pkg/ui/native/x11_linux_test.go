@@ -421,3 +421,555 @@ func TestX11AllocColor(t *testing.T) {
 		}
 	}
 }
+
+// hostKeys returns the key events the host's connection received, after the
+// server has processed everything w sent.
+func (h *x11Host) hostKeys(w *Window) []xgb.Event {
+	h.t.Helper()
+	roundTrip(w.backend.(*x11Window).d.conn)
+	roundTrip(h.conn)
+	var keys []xgb.Event
+	for {
+		ev, err := h.conn.PollForEvent()
+		if ev == nil && err == nil {
+			return keys
+		}
+		switch ev.(type) {
+		case xproto.KeyPressEvent, xproto.KeyReleaseEvent:
+			keys = append(keys, ev)
+		}
+	}
+}
+
+// selectKeys makes the host listen for key events on win, as a DAW does on
+// its window.
+func (h *x11Host) selectKeys(win xproto.Window) {
+	h.t.Helper()
+	if err := xproto.ChangeWindowAttributesChecked(h.conn, win, xproto.CwEventMask,
+		[]uint32{xproto.EventMaskKeyPress | xproto.EventMaskKeyRelease}).Check(); err != nil {
+		h.t.Fatal(err)
+	}
+}
+
+// sendKey sends a key event to win as the server would deliver it, with an
+// explicit time, so that tests can produce auto-repeat pairs.
+func (h *x11Host) sendKey(win xproto.Window, press bool, code xproto.Keycode, time xproto.Timestamp, state uint16) {
+	h.t.Helper()
+	ev := xproto.KeyPressEvent{Detail: code, Time: time, Root: h.screen.Root, Event: win, RootX: 30, RootY: 40,
+		EventX: 5, EventY: 6, State: state, SameScreen: true}
+	bytes, mask := ev.Bytes(), uint32(xproto.EventMaskKeyPress)
+	if !press {
+		bytes, mask = xproto.KeyReleaseEvent(ev).Bytes(), xproto.EventMaskKeyRelease
+	}
+	if err := xproto.SendEventChecked(h.conn, false, win, mask, string(bytes)).Check(); err != nil {
+		h.t.Fatal(err)
+	}
+}
+
+// keycode returns a keycode whose first keysym is sym.
+func (h *x11Host) keycode(sym xproto.Keysym) xproto.Keycode {
+	h.t.Helper()
+	setup := xproto.Setup(h.conn)
+	first, count := setup.MinKeycode, byte(setup.MaxKeycode-setup.MinKeycode+1)
+	mapping, err := xproto.GetKeyboardMapping(h.conn, first, count).Reply()
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	width := int(mapping.KeysymsPerKeycode)
+	for i := range int(count) {
+		if mapping.Keysyms[i*width] == sym {
+			return first + xproto.Keycode(i)
+		}
+	}
+	h.t.Skipf("no keycode for keysym %#x", sym)
+	return 0
+}
+
+// keyKinds summarizes host key events as "P" and "R" for press and release.
+func keyKinds(events []xgb.Event) string {
+	s := ""
+	for _, ev := range events {
+		if _, ok := ev.(xproto.KeyPressEvent); ok {
+			s += "P"
+		} else {
+			s += "R"
+		}
+	}
+	return s
+}
+
+// openKeyChild opens a keyboard child of parent whose handler reports keys
+// as used when used returns true.
+func openKeyChild(t *testing.T, parent xproto.Window, used func(Event) bool, seen *[]Event) *Window {
+	t.Helper()
+	w, err := Open(X11, uintptr(parent), Options{Size: Size{100, 80}, Input: InputKeyboard,
+		Handler: func(_ *Window, e Event) bool {
+			if e.Kind == EventKeyDown || e.Kind == EventKeyUp {
+				*seen = append(*seen, e)
+				return used(e)
+			}
+			return true
+		}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(w.Close)
+	roundTrip(w.backend.(*x11Window).d.conn)
+	return w
+}
+
+// TestX11UnusedKeyReachesHost presses Space in a focused editor that does not
+// use it. The host gets the press on the window where it listens for keys,
+// two levels up, as if X had propagated it there.
+func TestX11UnusedKeyReachesHost(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	mid, _ := xproto.NewWindowId(h.conn)
+	if err := xproto.CreateWindowChecked(h.conn, 0, mid, h.parent, 20, 30, 200, 150, 0,
+		xproto.WindowClassInputOutput, 0, 0, nil).Check(); err != nil {
+		t.Fatal(err)
+	}
+	xproto.MapWindow(h.conn, mid)
+	var seen []Event
+	w := openKeyChild(t, mid, func(Event) bool { return false }, &seen)
+	child := xproto.Window(w.Native())
+	if err := xproto.SetInputFocusChecked(h.conn, xproto.InputFocusParent, child, xproto.TimeCurrentTime).Check(); err != nil {
+		t.Fatal(err)
+	}
+	space := h.keycode(' ')
+	h.fake(xproto.KeyPress, byte(space), 0, 0)
+	h.fake(xproto.KeyRelease, byte(space), 0, 0)
+	pumpUntil(t, []*Window{w}, func() bool { return len(seen) == 2 })
+
+	keys := h.hostKeys(w)
+	if keyKinds(keys) != "PR" {
+		t.Fatalf("host key events = %v, want a press and a release", keys)
+	}
+	origin, err := xproto.TranslateCoordinates(h.conn, h.parent, h.screen.Root, 0, 0).Reply()
+	if err != nil {
+		t.Fatal(err)
+	}
+	press := keys[0].(xproto.KeyPressEvent)
+	release := xproto.KeyPressEvent(keys[1].(xproto.KeyReleaseEvent))
+	for _, e := range []xproto.KeyPressEvent{press, release} {
+		if e.Event != h.parent || e.Child != mid || e.Detail != space || e.Root != h.screen.Root || !e.SameScreen {
+			t.Fatalf("host key event = %+v, want window %d, child %d, keycode %d", e, h.parent, mid, space)
+		}
+		if e.RootX-e.EventX != origin.DstX || e.RootY-e.EventY != origin.DstY {
+			t.Fatalf("host key event at %d,%d (root %d,%d), want coordinates relative to the parent at %d,%d",
+				e.EventX, e.EventY, e.RootX, e.RootY, origin.DstX, origin.DstY)
+		}
+	}
+}
+
+// TestX11UsedKeyStaysInEditor checks that a key the handler consumes never
+// reaches the host.
+func TestX11UsedKeyStaysInEditor(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	w := openKeyChild(t, h.parent, func(Event) bool { return true }, &seen)
+	child := xproto.Window(w.Native())
+	code := h.keycode(' ')
+	h.sendKey(child, true, code, 100, 0)
+	h.sendKey(child, false, code, 200, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if len(seen) != 2 {
+		t.Fatalf("editor saw %d key events, want 2", len(seen))
+	}
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("host got used keys: %v", keys)
+	}
+}
+
+// TestX11KeyReleaseFollowsPress checks that a release goes to the host
+// exactly when its press did, whatever the handler says about the release,
+// and that auto-repeat keeps the decision of the first press.
+func TestX11KeyReleaseFollowsPress(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	var usePress, useRelease bool
+	w := openKeyChild(t, h.parent, func(e Event) bool {
+		if e.Kind == EventKeyDown {
+			return usePress
+		}
+		return useRelease
+	}, &seen)
+	child := xproto.Window(w.Native())
+	code := h.keycode(' ')
+	send := func(press bool, time xproto.Timestamp) {
+		h.sendKey(child, press, code, time, xproto.KeyButMaskShift)
+		roundTrip(h.conn)
+		w.Pump(64)
+	}
+
+	// A used press keeps its release, even one the handler does not use.
+	usePress, useRelease = true, false
+	send(true, 100)
+	send(false, 110)
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("used press: host got %v", keys)
+	}
+
+	// A forwarded press takes its release along, even a used one.
+	usePress, useRelease = false, true
+	send(true, 200)
+	send(false, 210)
+	keys := h.hostKeys(w)
+	if keyKinds(keys) != "PR" {
+		t.Fatalf("forwarded press: host got %v, want a press and a release", keys)
+	}
+	if e := keys[0].(xproto.KeyPressEvent); e.Time != 200 || e.State != xproto.KeyButMaskShift || e.Detail != code {
+		t.Fatalf("forwarded press = %+v, want the original time, state and keycode", e)
+	}
+	if e := keys[1].(xproto.KeyReleaseEvent); e.Time != 210 {
+		t.Fatalf("forwarded release = %+v, want time 210", e)
+	}
+
+	// Auto-repeat sends a release and a press with the same time. The repeat
+	// of a forwarded press goes to the host even when the handler now uses it.
+	usePress, useRelease = false, false
+	send(true, 300)
+	usePress = true
+	send(false, 330)
+	send(true, 330)
+	send(false, 360)
+	if got := keyKinds(h.hostKeys(w)); got != "PRPR" {
+		t.Fatalf("repeated forwarded key: host got %q, want PRPR", got)
+	}
+
+	// The repeat of a used press stays in the editor.
+	usePress = true
+	send(true, 400)
+	usePress = false
+	send(false, 430)
+	send(true, 430)
+	send(false, 460)
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("repeated used key: host got %v", keys)
+	}
+	if len(seen) != 12 {
+		t.Fatalf("editor saw %d key events, want all 12", len(seen))
+	}
+}
+
+// TestX11PopupKeysStayInEditor checks that popups never hand keys to the host,
+// and that a key whose press closed a popup does not leak its release or
+// auto-repeat to the host through the child.
+func TestX11PopupKeysStayInEditor(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
+	child := xproto.Window(w.Native())
+	var popupKeys int
+	p, err := w.OpenPopup(PopupOptions{At: image.Pt(10, 10), Size: Size{60, 40}, Handler: func(_ *Window, e Event) bool {
+		if e.Kind == EventKeyDown || e.Kind == EventKeyUp {
+			popupKeys++
+		}
+		return false
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	popup := xproto.Window(p.Native())
+	code := h.keycode(' ')
+	h.sendKey(popup, true, code, 100, 0)
+	h.sendKey(popup, false, code, 110, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if popupKeys != 2 {
+		t.Fatalf("popup saw %d key events, want 2", popupKeys)
+	}
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("host got popup keys: %v", keys)
+	}
+
+	// Escape closes the popup; the key stays held and repeats in the child.
+	p.SetHandler(func(p *Window, e Event) bool {
+		if e.Kind == EventKeyDown {
+			p.Close()
+		}
+		return true
+	})
+	h.sendKey(popup, true, code, 200, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	h.sendKey(child, false, code, 230, 0)
+	h.sendKey(child, true, code, 230, 0)
+	h.sendKey(child, false, code, 260, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if len(seen) != 3 {
+		t.Fatalf("child saw %d key events, want 3", len(seen))
+	}
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("host got the keys of a press that closed a popup: %v", keys)
+	}
+}
+
+// TestX11ForwardedKeyEchoIsDropped plays an XEmbed embedder that sends a
+// forwarded key back to the child: the child drops it instead of looping.
+func TestX11ForwardedKeyEchoIsDropped(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
+	child := xproto.Window(w.Native())
+	h.sendKey(child, true, h.keycode(' '), 100, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	keys := h.hostKeys(w)
+	if len(keys) != 1 {
+		t.Fatalf("host got %v, want the press", keys)
+	}
+	echo := keys[0].(xproto.KeyPressEvent)
+	echo.Event, echo.Child = child, 0
+	if err := xproto.SendEventChecked(h.conn, false, child, xproto.EventMaskKeyPress, string(echo.Bytes())).Check(); err != nil {
+		t.Fatal(err)
+	}
+	roundTrip(h.conn)
+	w.Pump(64)
+	if len(seen) != 1 {
+		t.Fatalf("child handled the echo: %+v", seen)
+	}
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("echo went to the host again: %v", keys)
+	}
+}
+
+// TestX11KeyReleaseSurvivesFocusChange moves the focus to the host's window
+// while a forwarded key is held over the child. X still delivers the release
+// to the child, which hands it on so that the host's key does not stick.
+// Unmapping the child forgets held keys.
+func TestX11KeyReleaseSurvivesFocusChange(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
+	child := xproto.Window(w.Native())
+	code := h.keycode(' ')
+	if err := xproto.SetInputFocusChecked(h.conn, xproto.InputFocusParent, child, xproto.TimeCurrentTime).Check(); err != nil {
+		t.Fatal(err)
+	}
+	h.sendKey(child, true, code, 100, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if got := keyKinds(h.hostKeys(w)); got != "P" {
+		t.Fatalf("host got %q, want the press", got)
+	}
+	xproto.SetInputFocus(h.conn, xproto.InputFocusParent, h.parent, xproto.TimeCurrentTime)
+	h.sendKey(child, false, code, 110, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if got := keyKinds(h.hostKeys(w)); got != "R" {
+		t.Fatalf("release after the focus moved to the host: host got %q, want the release", got)
+	}
+
+	h.sendKey(child, true, code, 200, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if got := keyKinds(h.hostKeys(w)); got != "P" {
+		t.Fatalf("host got %q, want the press", got)
+	}
+	xproto.UnmapWindow(h.conn, child)
+	h.sendKey(child, false, code, 210, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("release after unmap went to the host: %v", keys)
+	}
+	if len(seen) != 4 {
+		t.Fatalf("child saw %d key events, want 4", len(seen))
+	}
+}
+
+// TestX11ForwardedKeyEchoesAreDropped plays an embedder that sends a forwarded
+// press and release back together: both are dropped, once each.
+func TestX11ForwardedKeyEchoesAreDropped(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
+	child := xproto.Window(w.Native())
+	code := h.keycode(' ')
+	h.sendKey(child, true, code, 100, 0)
+	h.sendKey(child, false, code, 110, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	keys := h.hostKeys(w)
+	if keyKinds(keys) != "PR" {
+		t.Fatalf("host got %v, want a press and a release", keys)
+	}
+	press := keys[0].(xproto.KeyPressEvent)
+	release := xproto.KeyPressEvent(keys[1].(xproto.KeyReleaseEvent))
+	press.Event, press.Child, release.Event, release.Child = child, 0, child, 0
+	xproto.SendEvent(h.conn, false, child, xproto.EventMaskKeyPress, string(press.Bytes()))
+	xproto.SendEvent(h.conn, false, child, xproto.EventMaskKeyRelease, string(xproto.KeyReleaseEvent(release).Bytes()))
+	roundTrip(h.conn)
+	w.Pump(64)
+	if len(seen) != 2 {
+		t.Fatalf("child handled echoes: %+v", seen)
+	}
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("echoes went to the host again: %v", keys)
+	}
+}
+
+// TestX11KeyTimeZeroIsNotRepeat checks that keys sent with CurrentTime, as
+// embedders do, are not taken for auto-repeat: each press decides afresh.
+func TestX11KeyTimeZeroIsNotRepeat(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	usePress := true
+	w := openKeyChild(t, h.parent, func(e Event) bool { return e.Kind == EventKeyDown && usePress }, &seen)
+	child := xproto.Window(w.Native())
+	code := h.keycode(' ')
+	h.sendKey(child, true, code, 0, 0)
+	h.sendKey(child, false, code, 0, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("used press: host got %v", keys)
+	}
+	usePress = false
+	h.sendKey(child, true, code, 0, 0)
+	h.sendKey(child, false, code, 0, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if got := keyKinds(h.hostKeys(w)); got != "PR" {
+		t.Fatalf("unused press at time 0 after a used one: host got %q, want PR", got)
+	}
+}
+
+// TestX11KeyEchoSwallowsOnlyItsEcho checks that a remembered forwarded event
+// drops one matching event only, and that unmapping forgets it, so genuine
+// keys with the same time (CurrentTime) are not lost.
+func TestX11KeyEchoSwallowsOnlyItsEcho(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
+	child := xproto.Window(w.Native())
+	code := h.keycode(' ')
+	send := func(press bool) {
+		h.sendKey(child, press, code, 0, 0)
+		roundTrip(h.conn)
+		w.Pump(64)
+	}
+	send(true) // forwarded
+	keys := h.hostKeys(w)
+	if len(keys) != 1 {
+		t.Fatalf("host got %v, want the press", keys)
+	}
+	echo := keys[0].(xproto.KeyPressEvent)
+	echo.Event, echo.Child = child, 0
+	xproto.SendEvent(h.conn, false, child, xproto.EventMaskKeyPress, string(echo.Bytes()))
+	roundTrip(h.conn)
+	w.Pump(64)
+	send(true)  // genuine, forwarded: the echo was used up
+	send(false) // forwarded
+	if len(seen) != 3 {
+		t.Fatalf("child saw %d key events, want 3: the echo dropped, the rest handled", len(seen))
+	}
+	if got := keyKinds(h.hostKeys(w)); got != "PR" {
+		t.Fatalf("host got %q, want PR", got)
+	}
+
+	// Unmapping forgets what was forwarded; the same events are genuine again.
+	xproto.UnmapWindow(h.conn, child)
+	roundTrip(h.conn)
+	w.Pump(64)
+	send(true)
+	send(false)
+	if len(seen) != 5 {
+		t.Fatalf("after unmap the child saw %d key events, want 5", len(seen))
+	}
+}
+
+// TestX11KeyPressWhileHeldKeepsDecision sends a second press of a held key,
+// as detectable auto-repeat does: it keeps the decision of the first press,
+// and the final release reaches the host.
+func TestX11KeyPressWhileHeldKeepsDecision(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	var seen []Event
+	usePress := false
+	w := openKeyChild(t, h.parent, func(e Event) bool { return e.Kind == EventKeyDown && usePress }, &seen)
+	child := xproto.Window(w.Native())
+	code := h.keycode(' ')
+	h.sendKey(child, true, code, 100, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	usePress = true
+	h.sendKey(child, true, code, 150, 0)
+	h.sendKey(child, false, code, 200, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if got := keyKinds(h.hostKeys(w)); got != "PPR" {
+		t.Fatalf("host got %q, want PPR", got)
+	}
+
+	// The repeat of a used press stays in the editor.
+	h.sendKey(child, true, code, 300, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	usePress = false
+	h.sendKey(child, true, code, 350, 0)
+	h.sendKey(child, false, code, 400, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("repeat of a used press: host got %v", keys)
+	}
+}
+
+// TestX11KeyStopsAtDoNotPropagate checks that a window whose do-not-propagate
+// mask blocks key presses keeps an unused key from the host, as X does.
+func TestX11KeyStopsAtDoNotPropagate(t *testing.T) {
+	h := newX11Host(t)
+	h.selectKeys(h.parent)
+	mid, _ := xproto.NewWindowId(h.conn)
+	if err := xproto.CreateWindowChecked(h.conn, 0, mid, h.parent, 0, 0, 200, 150, 0,
+		xproto.WindowClassInputOutput, 0, xproto.CwDontPropagate,
+		[]uint32{xproto.EventMaskKeyPress | xproto.EventMaskKeyRelease}).Check(); err != nil {
+		t.Fatal(err)
+	}
+	xproto.MapWindow(h.conn, mid)
+	var seen []Event
+	w := openKeyChild(t, mid, func(Event) bool { return false }, &seen)
+	child := xproto.Window(w.Native())
+	h.sendKey(child, true, h.keycode(' '), 100, 0)
+	h.sendKey(child, false, h.keycode(' '), 110, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	if len(seen) != 2 {
+		t.Fatalf("child saw %d key events, want 2", len(seen))
+	}
+	if keys := h.hostKeys(w); len(keys) != 0 {
+		t.Fatalf("host got keys past a do-not-propagate window: %v", keys)
+	}
+}
+
+// TestX11UnusedKeyWithoutListener sends an unused key to the creator of the
+// parent when no window above the child listens for keys.
+func TestX11UnusedKeyWithoutListener(t *testing.T) {
+	h := newX11Host(t)
+	var seen []Event
+	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
+	child := xproto.Window(w.Native())
+	h.sendKey(child, true, h.keycode(' '), 100, 0)
+	h.sendKey(child, false, h.keycode(' '), 110, 0)
+	roundTrip(h.conn)
+	w.Pump(64)
+	keys := h.hostKeys(w)
+	if keyKinds(keys) != "PR" {
+		t.Fatalf("host got %v, want a press and a release", keys)
+	}
+	if e := keys[0].(xproto.KeyPressEvent); e.Event != h.parent || e.Child != child {
+		t.Fatalf("press = %+v, want window %d and child %d", e, h.parent, child)
+	}
+}

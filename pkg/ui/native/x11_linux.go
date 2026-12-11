@@ -47,6 +47,34 @@ type x11Display struct {
 	cursors map[Cursor]xproto.Cursor
 	font    xproto.Font
 	colors  map[[3]uint8][3]uint8 // AllocColor results
+
+	// keys holds the last press of each keycode, shared by the child and its
+	// popups so that a press in one and its release in the other pair up.
+	keys [256]x11HeldKey
+	// lastKey is the key event dispatched last, to recognize auto-repeat.
+	lastKey x11KeyID
+	// echoes are the key events recently handed to the host, oldest first.
+	// An XEmbed embedder may send them back, and xgb drops the send_event
+	// flag that would tell. Each entry drops one matching event.
+	echoes []x11KeyID
+}
+
+// x11EchoLimit bounds the forwarded events remembered for echoes.
+const x11EchoLimit = 8
+
+// x11HeldKey records what became of a key press.
+type x11HeldKey struct {
+	forwarded bool          // the press went to the host
+	down      bool          // no release followed it yet
+	target    xproto.Window // where the press went
+	child     xproto.Window // the event's child there
+	mask      uint32        // KeyPress if target selects it, else 0 for its creator
+}
+
+type x11KeyID struct {
+	press bool
+	code  xproto.Keycode
+	time  xproto.Timestamp
 }
 
 type x11Window struct {
@@ -463,9 +491,9 @@ func (d *x11Display) handle(ev xgb.Event) {
 	case xproto.LeaveNotifyEvent:
 		d.crossing(e.Event, e.EventX, e.EventY, e.State, EventPointerLeave)
 	case xproto.KeyPressEvent:
-		d.key(e.Event, e.Detail, e.State, EventKeyDown)
+		d.key(e, true)
 	case xproto.KeyReleaseEvent:
-		d.key(e.Event, e.Detail, e.State, EventKeyUp)
+		d.key(xproto.KeyPressEvent(e), false)
 	default:
 		d.handleSystem(ev)
 	}
@@ -505,10 +533,14 @@ func (d *x11Display) handleSystem(ev xgb.Event) {
 		}
 	case xproto.UnmapNotifyEvent:
 		if x := d.windows[e.Window]; x != nil && e.Event == e.Window && !x.popup {
+			d.resetKeys()
 			x.w.dispatch(Event{Kind: EventFocusOut})
 		}
 	case xproto.DestroyNotifyEvent:
 		if x := d.windows[e.Window]; x != nil && e.Event == e.Window {
+			if !x.popup {
+				d.resetKeys()
+			}
 			x.dead = true
 			delete(d.windows, e.Window)
 			x.w.dispatch(Event{Kind: EventDestroyed})
@@ -567,18 +599,145 @@ func (d *x11Display) crossing(win xproto.Window, x, y int16, state uint16, kind 
 	}
 }
 
-func (d *x11Display) key(win xproto.Window, code xproto.Keycode, state uint16, kind EventKind) {
-	w := d.windows[win]
-	if w == nil {
+// key dispatches a key event and hands a key the child does not use to the
+// host, as X would have propagated it had the child not selected keys.
+//
+// A release goes to the host exactly when its press did, also after the
+// focus moved, since X then still delivers it to the child. A press of a
+// key that is still down (detectable auto-repeat, or a lost release) and a
+// press right after a release of the same key with the same non-zero time
+// (X's auto-repeat) are repeats: they are dispatched like any other press but
+// keep the decision and target of the press they repeat, so a held key never
+// switches between the editor and the host. Popups never hand keys on, and a
+// press consumed in a popup keeps its release and repeats from reaching the
+// host through the child.
+func (d *x11Display) key(ev xproto.KeyPressEvent, press bool) {
+	x := d.windows[ev.Event]
+	if x == nil {
 		return
 	}
-	sym := d.keymap.lookup(int(code), state)
-	e := Event{Kind: kind, Key: keysymKey(sym), Mods: x11Modifiers(state),
-		RawKey: sym, x11Keycode: uint32(code), RawState: uint32(state)}
-	if state&xControlMask == 0 {
+	id := x11KeyID{press, ev.Detail, ev.Time}
+	if d.takeEcho(id) {
+		return // an embedder sent back what the child handed on
+	}
+	sym := d.keymap.lookup(int(ev.Detail), ev.State)
+	e := Event{Kind: EventKeyUp, Key: keysymKey(sym), Mods: x11Modifiers(ev.State),
+		RawKey: sym, x11Keycode: uint32(ev.Detail), RawState: uint32(ev.State)}
+	if press {
+		e.Kind = EventKeyDown
+	}
+	if ev.State&xControlMask == 0 {
 		e.Rune = keysymRune(sym)
 	}
-	w.w.dispatch(e)
+	used := x.w.dispatch(e)
+	last := d.lastKey
+	d.lastKey = id
+	held := &d.keys[ev.Detail]
+	forwards := !x.popup && !x.passive && !x.dead && !x.w.closed
+	if !press {
+		if held.forwarded && held.down && forwards {
+			x.forwardKey(ev, false, held)
+		}
+		held.down = false
+		return
+	}
+	repeat := held.down || ev.Time != 0 && last == x11KeyID{false, ev.Detail, ev.Time}
+	if !repeat {
+		*held = x11HeldKey{forwarded: !used && !x.popup}
+		if held.forwarded && forwards {
+			held.target, held.child, held.mask = x.keyTarget()
+		}
+	}
+	held.down = true
+	if held.forwarded && forwards {
+		x.forwardKey(ev, true, held)
+	}
+}
+
+// resetKeys forgets held keys and remembered echoes when the child is
+// unmapped or destroyed.
+func (d *x11Display) resetKeys() {
+	d.keys = [256]x11HeldKey{}
+	d.lastKey = x11KeyID{}
+	d.echoes = d.echoes[:0]
+}
+
+// takeEcho reports whether id matches a forwarded event and forgets that
+// entry. An event sent with CurrentTime (time 0) cannot be told from its
+// echo: a genuine one that arrives before the echo is dropped in its place.
+func (d *x11Display) takeEcho(id x11KeyID) bool {
+	for i, e := range d.echoes {
+		if e == id {
+			d.echoes = append(d.echoes[:i], d.echoes[i+1:]...)
+			return true
+		}
+	}
+	return false
+}
+
+func (d *x11Display) addEcho(id x11KeyID) {
+	if len(d.echoes) == x11EchoLimit {
+		d.echoes = append(d.echoes[:0], d.echoes[1:]...)
+	}
+	d.echoes = append(d.echoes, id)
+}
+
+// keyTarget finds the window X propagates a key press to from the child: the
+// first ancestor below the root where a client selects KeyPress. It returns
+// no target when a window's do-not-propagate mask stops the key first, as X
+// then discards it, or when the tree cannot be read. When no window up to the
+// root selects keys it returns the parent and no mask, which sends to the
+// client that created the parent.
+func (x *x11Window) keyTarget() (target, child xproto.Window, mask uint32) {
+	c := x.d.conn
+	parent := xproto.Window(0)
+	for w := x.id; ; {
+		tree, err := xproto.QueryTree(c, w).Reply()
+		if err != nil {
+			return 0, 0, 0
+		}
+		if tree.Parent == 0 || tree.Parent == tree.Root {
+			return parent, x.id, xproto.EventMaskNoEvent
+		}
+		if parent == 0 {
+			parent = tree.Parent
+		}
+		attr, err := xproto.GetWindowAttributes(c, tree.Parent).Reply()
+		if err != nil {
+			return 0, 0, 0
+		}
+		if attr.AllEventMasks&xproto.EventMaskKeyPress != 0 {
+			return tree.Parent, w, xproto.EventMaskKeyPress
+		}
+		if attr.DoNotPropagateMask&xproto.EventMaskKeyPress != 0 {
+			return 0, 0, 0
+		}
+		w = tree.Parent
+	}
+}
+
+// forwardKey sends the original key event to the window its press went to,
+// in that window's coordinates. A release sent by selection reaches only the
+// clients that select releases there, as X would have delivered it.
+func (x *x11Window) forwardKey(ev xproto.KeyPressEvent, press bool, held *x11HeldKey) {
+	if held.target == 0 {
+		return
+	}
+	c := x.d.conn
+	tr, err := xproto.TranslateCoordinates(c, ev.Event, held.target, ev.EventX, ev.EventY).Reply()
+	if err != nil {
+		return
+	}
+	ev.Event, ev.Child, ev.EventX, ev.EventY = held.target, held.child, tr.DstX, tr.DstY
+	bytes, mask := ev.Bytes(), held.mask
+	if !press {
+		bytes = xproto.KeyReleaseEvent(ev).Bytes()
+		if mask != 0 {
+			mask = xproto.EventMaskKeyRelease
+		}
+	}
+	xproto.SendEvent(c, false, held.target, mask, string(bytes))
+	x.d.addEcho(x11KeyID{press, ev.Detail, ev.Time})
 }
 
 func (x *x11Window) capture() bool {
