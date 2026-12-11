@@ -33,8 +33,8 @@ const (
 	EventBackingChanged
 	// EventKeyEquivalent is a key pressed with Command on macOS, before the
 	// menus of the host see it. Rune is the letter in the user's keyboard
-	// layout. Return false to leave the key to the host. See
-	// InputKeyEquivalents.
+	// layout, or 0 for keys without one. Return false to leave the key to
+	// the host. See InputKeyEquivalents.
 	EventKeyEquivalent
 )
 

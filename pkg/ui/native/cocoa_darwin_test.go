@@ -647,6 +647,13 @@ func TestCocoaKeyEquivalent(t *testing.T) {
 		if len(got) != 1 || got[0].Rune != 'q' || got[0].Mods != ModMeta|ModShift {
 			t.Errorf("another layout: got %+v", got)
 		}
+		// AppKit's characters for arrows and the like are no letters.
+		got = nil
+		equivalent(h.window, 0x7b, "\uf702", cocoaFlagCommand)
+		equivalent(h.window, 0x30, "\x19", cocoaFlagCommand|cocoaFlagShift)
+		if len(got) != 2 || got[0].Key != KeyLeft || got[0].Rune != 0 || got[1].Key != KeyBackTab || got[1].Rune != 0 {
+			t.Errorf("keys without a letter: got %+v", got)
+		}
 		// Keys without Command stay ordinary keys.
 		got = nil
 		if equivalent(h.window, 8, "c", 0) || equivalent(h.window, 8, "\x03", cocoaFlagControl) || len(got) != 0 {

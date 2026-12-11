@@ -484,11 +484,9 @@ func (c *cocoaWindow) keyEquivalent(ev objc.ID) bool {
 		return false
 	}
 	code := uint16(msgU(ev, selKeyCode))
-	letter, size := utf8.DecodeRuneInString(cocoaGoString(ev.Send(selCharacters)))
-	if size == 0 {
-		letter = 0
-	}
-	return c.w.dispatch(Event{Kind: EventKeyEquivalent, Key: cocoaKey(code, letter), Rune: letter,
+	chars := cocoaGoString(ev.Send(selCharacters))
+	first, _ := utf8.DecodeRuneInString(chars)
+	return c.w.dispatch(Event{Kind: EventKeyEquivalent, Key: cocoaKey(code, first), Rune: cocoaKeyRune(chars, 0),
 		Repeat: msgBool(ev, selIsARepeat), Mods: cocoaModifiers(flags), RawKey: uint32(code),
 		RawState: uint32(flags)})
 }
