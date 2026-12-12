@@ -1,6 +1,6 @@
 //go:build plugin
 
-// Package vst2 exposes one fixed stereo effect through the VST2 plugin ABI.
+// Package vst2 exposes one stereo effect with fixed latency through the VST2 plugin ABI.
 // It supports host controls, normalized parameters and state chunks. The host
 // must suspend processing before changing the sample rate or block size.
 package vst2
@@ -31,9 +31,8 @@ func Register(class plugin.Plugin, id [4]byte, version int32) {
 			layout.GetBusCount(bus.MediaTypeAudio, bus.DirectionOutput) != 1 ||
 			layout.GetActiveInputChannelCount() != 2 || layout.GetActiveOutputChannelCount() != 2 ||
 			layout.GetBusCount(bus.MediaTypeEvent, bus.DirectionInput) != 0 ||
-			layout.GetBusCount(bus.MediaTypeEvent, bus.DirectionOutput) != 0 ||
-			proc.GetLatencySamples() != 0 {
-			panic("vst2: expected a zero-latency stereo effect")
+			layout.GetBusCount(bus.MediaTypeEvent, bus.DirectionOutput) != 0 {
+			panic("vst2: expected a stereo audio effect")
 		}
 		e := &effect{proc: proc, rate: 48000, size: 1024}
 		params := proc.GetParameters()
@@ -44,6 +43,7 @@ func Register(class plugin.Plugin, id [4]byte, version int32) {
 		}
 		p := binding.Plugin{UniqueID: id, Version: version, Name: info.Name, Vendor: info.Vendor,
 			Category: binding.PluginCategoryEffect, InputChannels: 2, OutputChannels: 2,
+			LatencySamples: proc.GetLatencySamples(), TailSamples: proc.GetTailSamples(),
 			ProcessFloatFunc: e.process}
 		for _, v := range params.All() {
 			if v.Flags&param.IsHidden == 0 {
