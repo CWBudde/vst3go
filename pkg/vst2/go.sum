@@ -1,5 +1,7 @@
-github.com/cwbudde/vst3go v0.2.1-0.20261212005136-ba048319f7a9 h1:GiYTSscqXtNsh181CQwK2yVf47/oapyprHPrF1eVA44=
-github.com/cwbudde/vst3go v0.2.1-0.20261212005136-ba048319f7a9/go.mod h1:gYOZgvYUvldu7qCjpQxevl7vKFS4LxiplLOp0UWer94=
+github.com/cwbudde/vst2 v0.1.0 h1:OaKbZ1xdNAWttm7O9Nq+5L6DJd57z3hnMJdbFeaeik8=
+github.com/cwbudde/vst2 v0.1.0/go.mod h1:dyNmE+yTnd2awMdXCa7wP8PjocnRyz81BHekjwnJnuY=
+github.com/cwbudde/vst3go v0.3.0 h1:7pGxieACO333oKidLyr4csQVHH4PA7j0XprvhHfj+OE=
+github.com/cwbudde/vst3go v0.3.0/go.mod h1:gYOZgvYUvldu7qCjpQxevl7vKFS4LxiplLOp0UWer94=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
