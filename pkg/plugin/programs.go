@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 	"sync/atomic"
 
 	"github.com/cwbudde/vst3go/pkg/framework/param"
@@ -37,7 +38,18 @@ type FactoryProgramProvider interface {
 	ApplyFactoryProgram(index int32)
 }
 
+// ProgramListChangeProcessor supports renaming slots in a fixed factory
+// program list. Call notify on the UI thread after editing names or switching
+// banks. The host can query names synchronously. State loads refresh the list
+// automatically. IDs, slot count and selector values must remain stable.
+type ProgramListChangeProcessor interface {
+	FactoryProgramProvider
+	SetProgramListChangeNotifier(notify func())
+}
+
 type factoryPrograms struct {
+	names     atomic.Pointer[[]string]
+	refresh   func()
 	list      FactoryProgramList
 	parameter *param.Parameter
 	apply     func(int32)
@@ -69,7 +81,46 @@ func newFactoryPrograms(provider FactoryProgramProvider, parameters *param.Regis
 	if err := parameters.Add(parameter); err != nil {
 		return nil, fmt.Errorf("register factory program parameter: %w", err)
 	}
-	return &factoryPrograms{list: list, parameter: parameter, apply: provider.ApplyFactoryProgram}, nil
+	p := &factoryPrograms{list: list, parameter: parameter, apply: provider.ApplyFactoryProgram}
+	p.names.Store(&p.list.Names)
+	if _, ok := provider.(ProgramListChangeProcessor); ok {
+		parameter.SetFormatter(func(value float64) string {
+			return p.name(int(value))
+		}, func(text string) (float64, error) {
+			for i, name := range *p.names.Load() {
+				if strings.EqualFold(name, text) {
+					return float64(i), nil
+				}
+			}
+			return 0, fmt.Errorf("%w: %s", param.ErrUnknownOption, text)
+		})
+	}
+	return p, nil
+}
+
+func (p *factoryPrograms) name(index int) string {
+	names := *p.names.Load()
+	if index < 0 || index >= len(names) {
+		return "Unknown"
+	}
+	return names[index]
+}
+
+// Publish a single immutable snapshot for IUnitInfo and the selector. The
+// audio thread never rebuilds the list or invokes the host.
+func (p *factoryPrograms) watchNames(provider ProgramListChangeProcessor, changed func(int32)) {
+	p.refresh = func() {
+		list := provider.FactoryPrograms()
+		names := list.Names
+		if list.ID != p.list.ID || list.ParameterID != p.list.ParameterID || len(names) != len(p.list.Names) ||
+			slices.Contains(names, "") || slices.Equal(names, *p.names.Load()) {
+			return
+		}
+		next := slices.Clone(names)
+		p.names.Store(&next)
+		changed(p.list.ID)
+	}
+	provider.SetProgramListChangeNotifier(p.refresh)
 }
 
 func (p *factoryPrograms) index(normalized float64) (int32, bool) {

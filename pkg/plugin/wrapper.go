@@ -35,6 +35,20 @@ package plugin
 //     }
 // }
 //
+// static inline void componentHandler_programListChanged(Steinberg_Vst_IComponentHandler* handler, Steinberg_Vst_ProgramListID id) {
+//     if (!handler || !handler->lpVtbl) return;
+//     Steinberg_Vst_IUnitHandler* units = NULL;
+//     if (handler->lpVtbl->queryInterface &&
+//         handler->lpVtbl->queryInterface(handler, Steinberg_Vst_IUnitHandler_iid, (void**)&units) == Steinberg_kResultOk && units) {
+//         Steinberg_tresult result = units->lpVtbl->notifyProgramListChange(units, id, Steinberg_Vst_kAllProgramInvalid);
+//         units->lpVtbl->release(units);
+//         if (result == Steinberg_kResultOk) return;
+//     }
+//     if (handler->lpVtbl->restartComponent) {
+//         handler->lpVtbl->restartComponent(handler, Steinberg_Vst_RestartFlags_kParamTitlesChanged);
+//     }
+// }
+//
 // static inline Steinberg_tresult componentHandler_setDirty(struct Steinberg_Vst_IComponentHandler* handler) {
 //     struct Steinberg_Vst_IComponentHandler2* extended = NULL;
 //     if (!handler->lpVtbl->queryInterface ||
@@ -355,6 +369,15 @@ func (w *componentWrapper) notifyParamEndEdit(paramID uint32) {
 	C.componentHandler_endEdit((*C.Steinberg_Vst_IComponentHandler)(handler), C.Steinberg_Vst_ParamID(paramID))
 }
 
+func (w *componentWrapper) notifyProgramListChanged(id int32) {
+	handler := w.retainComponentHandler()
+	if handler == nil {
+		return
+	}
+	defer C.funknown_release(handler)
+	C.componentHandler_programListChanged((*C.Steinberg_Vst_IComponentHandler)(handler), C.Steinberg_Vst_ProgramListID(id))
+}
+
 func (w *componentWrapper) notifyLatencyChanged() {
 	handler := w.retainComponentHandler()
 	if handler == nil {
@@ -456,6 +479,9 @@ func GoCreateInstance(cid *C.char) unsafe.Pointer {
 	// Create wrapper
 	wrapper := &componentWrapper{
 		component: component,
+	}
+	if dynamic, ok := processor.(ProgramListChangeProcessor); ok {
+		component.programs.watchNames(dynamic, wrapper.notifyProgramListChanged)
 	}
 	if dynamic, ok := processor.(LatencyChangeProcessor); ok {
 		dynamic.SetLatencyChangeNotifier(wrapper.notifyLatencyChanged)

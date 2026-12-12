@@ -231,6 +231,9 @@ func (c *componentImpl) SetState(stateData []byte) error {
 	}
 	if c.programs != nil {
 		c.programs.selection.And(programsRunning)
+		if c.programs.refresh != nil {
+			c.programs.refresh()
+		}
 	}
 	return nil
 }

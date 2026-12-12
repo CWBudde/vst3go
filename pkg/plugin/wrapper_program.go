@@ -49,6 +49,6 @@ func GoFactoryProgramName(componentID C.uintptr_t, listID C.Steinberg_Vst_Progra
 	if programs == nil || name == nil || int32(listID) != programs.list.ID || program < 0 || int(program) >= len(programs.list.Names) {
 		return C.Steinberg_tresult(vst3.ResultFalse)
 	}
-	copyStringToTChar(programs.list.Names[program], name, 128)
+	copyStringToTChar(programs.name(int(program)), name, 128)
 	return C.Steinberg_tresult(vst3.ResultOK)
 }

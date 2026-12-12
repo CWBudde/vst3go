@@ -78,3 +78,75 @@ func TestFactoryProgramQueueUsesHostOffset(t *testing.T) {
 		t.Fatal("controller selection without a host queue did not apply on the next block")
 	}
 }
+
+type renamablePrograms struct {
+	*programTestProcessor
+	names  []string
+	notify func()
+}
+
+func (p *renamablePrograms) FactoryPrograms() FactoryProgramList {
+	return FactoryProgramList{ID: 5, ParameterID: 9, Name: "Programs", Names: p.names}
+}
+
+func (p *renamablePrograms) SetProgramListChangeNotifier(notify func()) { p.notify = notify }
+
+func TestFactoryProgramNames(t *testing.T) {
+	provider := &renamablePrograms{names: []string{"Original", "Quiet"}}
+	p, err := newFactoryPrograms(provider, param.NewRegistry())
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	p.watchNames(provider, func(id int32) {
+		calls++
+		if id != 5 || p.name(1) != "Bass" || p.parameter.FormatValue(1) != "Bass" {
+			t.Fatal("host saw stale program")
+		}
+	})
+	p.parameter.SetNormalized(1)
+	provider.names[1] = "Bass"
+	provider.notify()
+	provider.notify()
+	provider.names[1] = ""
+	provider.notify()
+	provider.names = []string{"Only"}
+	provider.notify()
+	if calls != 1 || p.name(1) != "Bass" || p.parameter.GetPlain() != 1 {
+		t.Fatal("unstable selector", calls)
+	}
+	if v, err := p.parameter.ParseValue("bass"); err != nil || v != 1 {
+		t.Fatal(v, err)
+	}
+	if _, err := p.parameter.ParseValue("Quiet"); err == nil {
+		t.Fatal("accepted old name")
+	}
+}
+
+func TestFactoryNamesRefreshAfterStateLoad(t *testing.T) {
+	registry := param.NewRegistry()
+	provider := &renamablePrograms{
+		programTestProcessor: &programTestProcessor{recordingProcessor: &recordingProcessor{params: registry}},
+		names:                []string{"Original", "Quiet"},
+	}
+	component := newComponent(provider)
+	programs, err := newFactoryPrograms(provider, registry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	component.programs = programs
+	calls := 0
+	programs.watchNames(provider, func(int32) { calls++ })
+	data, err := component.GetState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider.names[0] = "Restored"
+	if err := component.SetState(data); err != nil {
+		t.Fatal(err)
+	}
+	name, err := component.GetParamStringByValue(9, 0)
+	if err != nil || name != "Restored" || calls != 1 {
+		t.Fatal(name, calls, err)
+	}
+}
