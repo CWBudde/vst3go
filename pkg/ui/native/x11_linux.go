@@ -253,7 +253,7 @@ func (d *x11Display) loadKeymap(setup *xproto.SetupInfo) error {
 }
 
 func (d *x11Display) internAtoms() {
-	names := []string{"_XEMBED", "_XEMBED_INFO", "CLIPBOARD", "UTF8_STRING", "VST3GO_NATIVE_PASTE"}
+	names := []string{"_XEMBED", "_XEMBED_INFO", "CLIPBOARD", x11UTF8String, "VST3GO_NATIVE_PASTE"}
 	cookies := make([]xproto.InternAtomCookie, len(names))
 	for i, n := range names {
 		cookies[i] = xproto.InternAtom(d.conn, false, uint16(len(n)), n)

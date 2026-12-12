@@ -398,8 +398,8 @@ func (r *x11Requestor) convert(target xproto.Atom) (kind xproto.Atom, value []by
 // text converts to UTF8_STRING and fails unless the owner sends want.
 func (r *x11Requestor) text(want string) {
 	r.t.Helper()
-	kind, value, ok := r.convert(r.atom("UTF8_STRING"))
-	if !ok || kind != r.atom("UTF8_STRING") || string(value) != want {
+	kind, value, ok := r.convert(r.atom(x11UTF8String))
+	if !ok || kind != r.atom(x11UTF8String) || string(value) != want {
 		r.t.Fatalf("UTF8_STRING = %v %q %v, want %q", kind, value, ok, want)
 	}
 }
@@ -439,7 +439,7 @@ func TestX11ClipboardOutlivesEditor(t *testing.T) {
 	for i := 0; i < len(value); i += 4 {
 		targets[xproto.Atom(xgb.Get32(value[i:]))] = true
 	}
-	for _, name := range []string{"TARGETS", "UTF8_STRING", "STRING", "TEXT"} {
+	for _, name := range []string{"TARGETS", x11UTF8String, "STRING", "TEXT"} {
 		if !targets[r.atom(name)] {
 			t.Errorf("TARGETS lacks %s", name)
 		}
@@ -448,7 +448,7 @@ func TestX11ClipboardOutlivesEditor(t *testing.T) {
 		string(value) != "Gain ?3 dB \xc4\xd6" {
 		t.Errorf("STRING = %v %q %v", kind, value, ok)
 	}
-	if kind, value, ok := r.convert(r.atom("TEXT")); !ok || kind != r.atom("UTF8_STRING") || string(value) != text {
+	if kind, value, ok := r.convert(r.atom("TEXT")); !ok || kind != r.atom(x11UTF8String) || string(value) != text {
 		t.Errorf("TEXT = %v %q %v", kind, value, ok)
 	}
 	if _, _, ok := r.convert(r.atom("image/png")); ok {
@@ -673,9 +673,9 @@ func (h *x11Host) selectKeys(win xproto.Window) {
 
 // sendKey sends a key event to win as the server would deliver it, with an
 // explicit time, so that tests can produce auto-repeat pairs.
-func (h *x11Host) sendKey(win xproto.Window, press bool, code xproto.Keycode, time xproto.Timestamp, state uint16) {
+func (h *x11Host) sendKey(win xproto.Window, press bool, code xproto.Keycode, timestamp xproto.Timestamp, state uint16) {
 	h.t.Helper()
-	ev := xproto.KeyPressEvent{Detail: code, Time: time, Root: h.screen.Root, Event: win, RootX: 30, RootY: 40,
+	ev := xproto.KeyPressEvent{Detail: code, Time: timestamp, Root: h.screen.Root, Event: win, RootX: 30, RootY: 40,
 		EventX: 5, EventY: 6, State: state, SameScreen: true}
 	bytes, mask := ev.Bytes(), uint32(xproto.EventMaskKeyPress)
 	if !press {
@@ -686,8 +686,8 @@ func (h *x11Host) sendKey(win xproto.Window, press bool, code xproto.Keycode, ti
 	}
 }
 
-// keycode returns a keycode whose first keysym is sym.
-func (h *x11Host) keycode(sym xproto.Keysym) xproto.Keycode {
+// spaceKeycode returns a keycode whose first keysym is a space.
+func (h *x11Host) spaceKeycode() xproto.Keycode {
 	h.t.Helper()
 	setup := xproto.Setup(h.conn)
 	first, count := setup.MinKeycode, byte(setup.MaxKeycode-setup.MinKeycode+1)
@@ -697,11 +697,11 @@ func (h *x11Host) keycode(sym xproto.Keysym) xproto.Keycode {
 	}
 	width := int(mapping.KeysymsPerKeycode)
 	for i := range int(count) {
-		if mapping.Keysyms[i*width] == sym {
+		if mapping.Keysyms[i*width] == ' ' {
 			return first + xproto.Keycode(i)
 		}
 	}
-	h.t.Skipf("no keycode for keysym %#x", sym)
+	h.t.Skip("no keycode for space")
 	return 0
 }
 
@@ -756,7 +756,7 @@ func TestX11UnusedKeyReachesHost(t *testing.T) {
 	if err := xproto.SetInputFocusChecked(h.conn, xproto.InputFocusParent, child, xproto.TimeCurrentTime).Check(); err != nil {
 		t.Fatal(err)
 	}
-	space := h.keycode(' ')
+	space := h.spaceKeycode()
 	h.fake(xproto.KeyPress, byte(space), 0, 0)
 	h.fake(xproto.KeyRelease, byte(space), 0, 0)
 	pumpUntil(t, []*Window{w}, func() bool { return len(seen) == 2 })
@@ -790,7 +790,7 @@ func TestX11UsedKeyStaysInEditor(t *testing.T) {
 	var seen []Event
 	w := openKeyChild(t, h.parent, func(Event) bool { return true }, &seen)
 	child := xproto.Window(w.Native())
-	code := h.keycode(' ')
+	code := h.spaceKeycode()
 	h.sendKey(child, true, code, 100, 0)
 	h.sendKey(child, false, code, 200, 0)
 	roundTrip(h.conn)
@@ -818,9 +818,9 @@ func TestX11KeyReleaseFollowsPress(t *testing.T) {
 		return useRelease
 	}, &seen)
 	child := xproto.Window(w.Native())
-	code := h.keycode(' ')
-	send := func(press bool, time xproto.Timestamp) {
-		h.sendKey(child, press, code, time, xproto.KeyButMaskShift)
+	code := h.spaceKeycode()
+	send := func(press bool, timestamp xproto.Timestamp) {
+		h.sendKey(child, press, code, timestamp, xproto.KeyButMaskShift)
 		roundTrip(h.conn)
 		w.Pump(64)
 	}
@@ -895,7 +895,7 @@ func TestX11PopupKeysStayInEditor(t *testing.T) {
 		t.Fatal(err)
 	}
 	popup := xproto.Window(p.Native())
-	code := h.keycode(' ')
+	code := h.spaceKeycode()
 	h.sendKey(popup, true, code, 100, 0)
 	h.sendKey(popup, false, code, 110, 0)
 	roundTrip(h.conn)
@@ -938,7 +938,7 @@ func TestX11ForwardedKeyEchoIsDropped(t *testing.T) {
 	var seen []Event
 	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
 	child := xproto.Window(w.Native())
-	h.sendKey(child, true, h.keycode(' '), 100, 0)
+	h.sendKey(child, true, h.spaceKeycode(), 100, 0)
 	roundTrip(h.conn)
 	w.Pump(64)
 	keys := h.hostKeys(w)
@@ -970,7 +970,7 @@ func TestX11KeyReleaseSurvivesFocusChange(t *testing.T) {
 	var seen []Event
 	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
 	child := xproto.Window(w.Native())
-	code := h.keycode(' ')
+	code := h.spaceKeycode()
 	if err := xproto.SetInputFocusChecked(h.conn, xproto.InputFocusParent, child, xproto.TimeCurrentTime).Check(); err != nil {
 		t.Fatal(err)
 	}
@@ -1014,7 +1014,7 @@ func TestX11ForwardedKeyEchoesAreDropped(t *testing.T) {
 	var seen []Event
 	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
 	child := xproto.Window(w.Native())
-	code := h.keycode(' ')
+	code := h.spaceKeycode()
 	h.sendKey(child, true, code, 100, 0)
 	h.sendKey(child, false, code, 110, 0)
 	roundTrip(h.conn)
@@ -1047,7 +1047,7 @@ func TestX11KeyTimeZeroIsNotRepeat(t *testing.T) {
 	usePress := true
 	w := openKeyChild(t, h.parent, func(e Event) bool { return e.Kind == EventKeyDown && usePress }, &seen)
 	child := xproto.Window(w.Native())
-	code := h.keycode(' ')
+	code := h.spaceKeycode()
 	h.sendKey(child, true, code, 0, 0)
 	h.sendKey(child, false, code, 0, 0)
 	roundTrip(h.conn)
@@ -1074,7 +1074,7 @@ func TestX11KeyEchoSwallowsOnlyItsEcho(t *testing.T) {
 	var seen []Event
 	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
 	child := xproto.Window(w.Native())
-	code := h.keycode(' ')
+	code := h.spaceKeycode()
 	send := func(press bool) {
 		h.sendKey(child, press, code, 0, 0)
 		roundTrip(h.conn)
@@ -1120,7 +1120,7 @@ func TestX11KeyPressWhileHeldKeepsDecision(t *testing.T) {
 	usePress := false
 	w := openKeyChild(t, h.parent, func(e Event) bool { return e.Kind == EventKeyDown && usePress }, &seen)
 	child := xproto.Window(w.Native())
-	code := h.keycode(' ')
+	code := h.spaceKeycode()
 	h.sendKey(child, true, code, 100, 0)
 	roundTrip(h.conn)
 	w.Pump(64)
@@ -1162,8 +1162,8 @@ func TestX11KeyStopsAtDoNotPropagate(t *testing.T) {
 	var seen []Event
 	w := openKeyChild(t, mid, func(Event) bool { return false }, &seen)
 	child := xproto.Window(w.Native())
-	h.sendKey(child, true, h.keycode(' '), 100, 0)
-	h.sendKey(child, false, h.keycode(' '), 110, 0)
+	h.sendKey(child, true, h.spaceKeycode(), 100, 0)
+	h.sendKey(child, false, h.spaceKeycode(), 110, 0)
 	roundTrip(h.conn)
 	w.Pump(64)
 	if len(seen) != 2 {
@@ -1181,8 +1181,8 @@ func TestX11UnusedKeyWithoutListener(t *testing.T) {
 	var seen []Event
 	w := openKeyChild(t, h.parent, func(Event) bool { return false }, &seen)
 	child := xproto.Window(w.Native())
-	h.sendKey(child, true, h.keycode(' '), 100, 0)
-	h.sendKey(child, false, h.keycode(' '), 110, 0)
+	h.sendKey(child, true, h.spaceKeycode(), 100, 0)
+	h.sendKey(child, false, h.spaceKeycode(), 110, 0)
 	roundTrip(h.conn)
 	w.Pump(64)
 	keys := h.hostKeys(w)

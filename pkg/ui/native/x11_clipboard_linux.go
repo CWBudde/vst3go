@@ -10,6 +10,8 @@ import (
 	"github.com/jezek/xgb/xproto"
 )
 
+const x11UTF8String = "UTF8_STRING"
+
 // x11Clipboard holds the process-wide CLIPBOARD owner. Every editor copies
 // through it rather than owning the selection with its own window, so the
 // text survives the editor: closing an editor destroys its window and its
@@ -79,17 +81,17 @@ func newX11ClipboardOwner() (*x11ClipboardOwner, error) {
 		return nil, err
 	}
 	o := &x11ClipboardOwner{conn: conn, done: make(chan struct{})}
-	names := []string{"CLIPBOARD", "UTF8_STRING", "TARGETS", "TEXT"}
+	names := []string{"CLIPBOARD", x11UTF8String, "TARGETS", "TEXT"}
 	atoms := []*xproto.Atom{&o.atoms.clipboard, &o.atoms.utf8, &o.atoms.targets, &o.atoms.text}
 	cookies := make([]xproto.InternAtomCookie, len(names))
 	for i, n := range names {
 		cookies[i] = xproto.InternAtom(conn, false, uint16(len(n)), n)
 	}
 	for i, c := range cookies {
-		r, err := c.Reply()
-		if err != nil {
+		r, replyErr := c.Reply()
+		if replyErr != nil {
 			conn.Close()
-			return nil, err
+			return nil, replyErr
 		}
 		*atoms[i] = r.Atom
 	}
