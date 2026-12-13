@@ -13,6 +13,7 @@ import (
 
 const (
 	componentBusCount  = 7
+	componentBusInfo   = 8
 	componentEnableBus = 10
 	componentSetActive = 11
 
@@ -39,6 +40,7 @@ type nativeProcessSetup struct {
 }
 
 type childAudio struct {
+	auxiliary  int
 	processor  *vst3Object
 	active     bool
 	processing bool
@@ -57,17 +59,24 @@ var (
 // ConfigureAudio negotiates one matching input and output bus with one or
 // two channels. Configure and change activation with processing stopped.
 func (c *VST3Child) ConfigureAudio(sampleRate float64, maxFrames, channels int) error {
-	return c.configure(sampleRate, maxFrames, channels, 32, false)
+	return c.configure(sampleRate, maxFrames, channels, 32, false, false)
 }
 
 // ConfigureOffline prepares offline mono/stereo processing at the requested
 // precision in bits. It rejects unsupported arrangements and sample sizes
 // without silently falling back to another configuration.
 func (c *VST3Child) ConfigureOffline(sampleRate float64, maxFrames, channels, precision int) error {
-	return c.configure(sampleRate, maxFrames, channels, precision, true)
+	return c.configure(sampleRate, maxFrames, channels, precision, true, false)
 }
 
-func (c *VST3Child) configure(sampleRate float64, maxFrames, channels, precision int, offline bool) error {
+// ConfigureOfflineSidechain requires a separate auxiliary audio input.
+// Append one detector channel after the main channels when processing.
+// The detector feeds both channels when the auxiliary bus is stereo.
+func (c *VST3Child) ConfigureOfflineSidechain(sampleRate float64, maxFrames, channels, precision int) error {
+	return c.configure(sampleRate, maxFrames, channels, precision, true, true)
+}
+
+func (c *VST3Child) configure(sampleRate float64, maxFrames, channels, precision int, offline, sidechain bool) error {
 	if c.owner == nil {
 		return errors.New("VST3 child is closed")
 	}
@@ -92,7 +101,28 @@ func (c *VST3Child) configure(sampleRate float64, maxFrames, channels, precision
 	}
 	processor := audio.processor
 	count := method[func(*vst3Object, int32, int32) int32](c.component, componentBusCount)
-	if count(c.component, audioMedia, audioInput) != 1 || count(c.component, audioMedia, audioOutput) != 1 {
+	inputs, outputs := count(c.component, audioMedia, audioInput), count(c.component, audioMedia, audioOutput)
+	aux := 0
+	if sidechain {
+		if inputs != 2 || outputs != 1 || c.component.vtable[componentBusInfo] == 0 {
+			return errors.New("VST3 auxiliary input unavailable: require main and auxiliary inputs and one output")
+		}
+		type busInfo struct {
+			media, direction, channels int32
+			name                       [128]uint16
+			kind                       int32
+			flags                      uint32
+		}
+		var info busInfo
+		get := method[func(*vst3Object, int32, int32, int32, *busInfo) int32](c.component, componentBusInfo)
+		if result := get(c.component, audioMedia, audioInput, 1, &info); result != 0 {
+			return failedCall("IComponent.getBusInfo (auxiliary)", result)
+		}
+		if info.kind != 1 || info.media != audioMedia || info.direction != audioInput || (info.channels != 1 && info.channels != 2) {
+			return errors.New("VST3 requires a mono or stereo auxiliary audio input at bus 1")
+		}
+		aux = int(info.channels)
+	} else if inputs != 1 || outputs != 1 {
 		return errors.New("VST3 child must have one audio bus in each direction")
 	}
 	canProcess := method[func(*vst3Object, int32) int32](processor, audioCanProcessSize)
@@ -116,14 +146,22 @@ func (c *VST3Child) configure(sampleRate float64, maxFrames, channels, precision
 	if channels == 1 {
 		speakers = 1 << 19 // kMono: mono, distinct from center.
 	}
-	in, out := speakers, speakers
+	in, out := [2]uint64{speakers, 3}, speakers
+	if aux == 1 {
+		in[1] = 1 << 19
+	}
 	setBuses := method[func(*vst3Object, *uint64, int32, *uint64, int32) int32](processor, audioSetArrangements)
-	if result := setBuses(processor, &in, 1, &out, 1); result != 0 {
+	if result := setBuses(processor, &in[0], inputs, &out, 1); result != 0 {
 		return failedCall("IAudioProcessor.setBusArrangements", result)
 	}
 	enable := method[func(*vst3Object, int32, int32, int32, uint8) int32](c.component, componentEnableBus)
 	if result := enable(c.component, audioMedia, audioInput, 0, 1); result != 0 {
 		return failedCall("IComponent.activateBus (input)", result)
+	}
+	if sidechain {
+		if result := enable(c.component, audioMedia, audioInput, 1, 1); result != 0 {
+			return failedCall("IComponent.activateBus (auxiliary)", result)
+		}
 	}
 	if result := enable(c.component, audioMedia, audioOutput, 0, 1); result != 0 {
 		return failedCall("IComponent.activateBus (output)", result)
@@ -140,6 +178,7 @@ func (c *VST3Child) configure(sampleRate float64, maxFrames, channels, precision
 	audio.parameters.native.Close()
 	audio.parameters = queues
 	audio.precision, audio.offline = precision, offline
+	audio.auxiliary = aux
 	audio.channels, audio.maxFrames = channels, maxFrames
 	return nil
 }
@@ -217,7 +256,11 @@ func processBlock[T float32 | float64](audio *childAudio, input, output [][]T, c
 	if !audio.processing {
 		return errAudioInactive
 	}
-	if int(unsafe.Sizeof(T(0)))*8 != audio.precision || len(input) != audio.channels || len(output) != audio.channels {
+	inputs := audio.channels
+	if audio.auxiliary > 0 {
+		inputs++
+	}
+	if int(unsafe.Sizeof(T(0)))*8 != audio.precision || len(input) != inputs || len(output) != audio.channels {
 		return errAudioBuffers
 	}
 	frames := len(input[0])
@@ -229,6 +272,9 @@ func processBlock[T float32 | float64](audio *childAudio, input, output [][]T, c
 			return errAudioBuffers
 		}
 	}
+	if audio.auxiliary > 0 && len(input[audio.channels]) != frames {
+		return errAudioBuffers
+	}
 	var queues *vst3.HostedParameterChanges
 	if len(changes) != 0 {
 		if err := audio.parameters.load(changes, frames); err != nil {
@@ -236,7 +282,7 @@ func processBlock[T float32 | float64](audio *childAudio, input, output [][]T, c
 		}
 		queues = audio.parameters.native
 	}
-	silence, result := vst3.ProcessHostedAudio(unsafe.Pointer(audio.processor), frames, input, output, queues, audio.offline)
+	silence, result := vst3.ProcessHostedBuses(unsafe.Pointer(audio.processor), frames, input, output, queues, audio.offline, audio.auxiliary)
 
 	if result != 0 {
 		return failedCall("IAudioProcessor.process", result)

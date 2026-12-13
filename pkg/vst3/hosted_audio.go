@@ -140,28 +140,32 @@ typedef struct {
 
 static HostedAudioResult process_hosted_audio(
 	struct Steinberg_Vst_IAudioProcessor* processor, Steinberg_int32 frames, Steinberg_int32 channels,
-	void* input_l, void* input_r, void* output_l, void* output_r, HostedChanges* changes,
+	void* input_l, void* input_r, void* detector, Steinberg_int32 aux, void* output_l, void* output_r, HostedChanges* changes,
 	Steinberg_int32 mode, Steinberg_int32 size) {
 	float* input32[2] = {input_l, input_r};
 	float* output32[2] = {output_l, output_r};
 	double* input64[2] = {input_l, input_r};
 	double* output64[2] = {output_l, output_r};
-	struct Steinberg_Vst_AudioBusBuffers input = {.numChannels = channels};
+	float* key32[2] = {detector, detector};
+	double* key64[2] = {detector, detector};
+	struct Steinberg_Vst_AudioBusBuffers input[2] = {{.numChannels = channels},{.numChannels = aux}};
 	struct Steinberg_Vst_AudioBusBuffers output = {.numChannels = channels};
 	if (size == Steinberg_Vst_SymbolicSampleSizes_kSample64) {
-		input.Steinberg_Vst_AudioBusBuffers_channelBuffers64 = input64;
+		input[0].Steinberg_Vst_AudioBusBuffers_channelBuffers64 = input64;
+		input[1].Steinberg_Vst_AudioBusBuffers_channelBuffers64 = key64;
 		output.Steinberg_Vst_AudioBusBuffers_channelBuffers64 = output64;
 	} else {
-		input.Steinberg_Vst_AudioBusBuffers_channelBuffers32 = input32;
+		input[0].Steinberg_Vst_AudioBusBuffers_channelBuffers32 = input32;
+		input[1].Steinberg_Vst_AudioBusBuffers_channelBuffers32 = key32;
 		output.Steinberg_Vst_AudioBusBuffers_channelBuffers32 = output32;
 	}
 	struct Steinberg_Vst_ProcessData process = {
 		.processMode = mode,
 		.symbolicSampleSize = size,
 		.numSamples = frames,
-		.numInputs = 1,
+		.numInputs = aux ? 2 : 1,
 		.numOutputs = 1,
-		.inputs = &input,
+		.inputs = input,
 		.outputs = &output,
 		.inputParameterChanges = changes ? &changes->iface : NULL,
 	};
@@ -243,6 +247,12 @@ func ProcessHostedFloat32(processor unsafe.Pointer, frames int, input, output []
 // precision. The processor, process mode, and buffer shape must correspond
 // to the active setup. As with ProcessHostedFloat32, validate buffers first.
 func ProcessHostedAudio[T float32 | float64](processor unsafe.Pointer, frames int, input, output [][]T, changes *HostedParameterChanges, offline bool) (silence uint64, result int32) {
+	return ProcessHostedBuses(processor, frames, input, output, changes, offline, 0)
+}
+
+// ProcessHostedBuses accepts validated planar buffers. For auxiliary widths
+// 1 or 2 the final input carries the common detector signal.
+func ProcessHostedBuses[T float32 | float64](processor unsafe.Pointer, frames int, input, output [][]T, changes *HostedParameterChanges, offline bool, auxiliary int) (silence uint64, result int32) {
 	var mode C.Steinberg_int32 = C.Steinberg_Vst_ProcessModes_kRealtime
 	if offline {
 		mode = C.Steinberg_Vst_ProcessModes_kOffline
@@ -255,13 +265,16 @@ func ProcessHostedAudio[T float32 | float64](processor unsafe.Pointer, frames in
 	if changes != nil {
 		native = changes.native
 	}
-	var rightIn, rightOut unsafe.Pointer
-	if len(input) == 2 {
+	var rightIn, rightOut, detector unsafe.Pointer
+	if auxiliary != 0 {
+		detector = unsafe.Pointer(&input[len(output)][0])
+	}
+	if len(output) == 2 {
 		rightIn, rightOut = unsafe.Pointer(&input[1][0]), unsafe.Pointer(&output[1][0])
 	}
 	rendered := C.process_hosted_audio(
-		(*C.struct_Steinberg_Vst_IAudioProcessor)(processor), C.Steinberg_int32(frames), C.Steinberg_int32(len(input)),
-		unsafe.Pointer(&input[0][0]), rightIn, unsafe.Pointer(&output[0][0]), rightOut, native, mode, size,
+		(*C.struct_Steinberg_Vst_IAudioProcessor)(processor), C.Steinberg_int32(frames), C.Steinberg_int32(len(output)),
+		unsafe.Pointer(&input[0][0]), rightIn, detector, C.Steinberg_int32(auxiliary), unsafe.Pointer(&output[0][0]), rightOut, native, mode, size,
 	)
 	return uint64(rendered.silence), int32(rendered.status)
 }
