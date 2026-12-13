@@ -138,21 +138,26 @@ typedef struct {
 	Steinberg_uint64 silence;
 } HostedAudioResult;
 
-static HostedAudioResult process_hosted_float32(
+static HostedAudioResult process_hosted_audio(
 	struct Steinberg_Vst_IAudioProcessor* processor, Steinberg_int32 frames, Steinberg_int32 channels,
-	float* input_l, float* input_r, float* output_l, float* output_r, HostedChanges* changes) {
-	float* input_channels[2] = {input_l, input_r};
-	float* output_channels[2] = {output_l, output_r};
-	struct Steinberg_Vst_AudioBusBuffers input = {
-		.numChannels = channels,
-		.Steinberg_Vst_AudioBusBuffers_channelBuffers32 = input_channels,
-	};
-	struct Steinberg_Vst_AudioBusBuffers output = {
-		.numChannels = channels,
-		.Steinberg_Vst_AudioBusBuffers_channelBuffers32 = output_channels,
-	};
+	void* input_l, void* input_r, void* output_l, void* output_r, HostedChanges* changes,
+	Steinberg_int32 mode, Steinberg_int32 size) {
+	float* input32[2] = {input_l, input_r};
+	float* output32[2] = {output_l, output_r};
+	double* input64[2] = {input_l, input_r};
+	double* output64[2] = {output_l, output_r};
+	struct Steinberg_Vst_AudioBusBuffers input = {.numChannels = channels};
+	struct Steinberg_Vst_AudioBusBuffers output = {.numChannels = channels};
+	if (size == Steinberg_Vst_SymbolicSampleSizes_kSample64) {
+		input.Steinberg_Vst_AudioBusBuffers_channelBuffers64 = input64;
+		output.Steinberg_Vst_AudioBusBuffers_channelBuffers64 = output64;
+	} else {
+		input.Steinberg_Vst_AudioBusBuffers_channelBuffers32 = input32;
+		output.Steinberg_Vst_AudioBusBuffers_channelBuffers32 = output32;
+	}
 	struct Steinberg_Vst_ProcessData process = {
-		.symbolicSampleSize = Steinberg_Vst_SymbolicSampleSizes_kSample32,
+		.processMode = mode,
+		.symbolicSampleSize = size,
 		.numSamples = frames,
 		.numInputs = 1,
 		.numOutputs = 1,
@@ -231,17 +236,32 @@ func (p *HostedParameterChanges) SetQueueCount(count int) {
 // The caller supplies one or two correctly sized planar buffers in each
 // direction. The final result is the raw VST3 tresult.
 func ProcessHostedFloat32(processor unsafe.Pointer, frames int, input, output [][]float32, changes *HostedParameterChanges) (silence uint64, result int32) {
+	return ProcessHostedAudio(processor, frames, input, output, changes, false)
+}
+
+// ProcessHostedAudio renders a mono or stereo block at the supplied sample
+// precision. The processor, process mode, and buffer shape must correspond
+// to the active setup. As with ProcessHostedFloat32, validate buffers first.
+func ProcessHostedAudio[T float32 | float64](processor unsafe.Pointer, frames int, input, output [][]T, changes *HostedParameterChanges, offline bool) (silence uint64, result int32) {
+	var mode C.Steinberg_int32 = C.Steinberg_Vst_ProcessModes_kRealtime
+	if offline {
+		mode = C.Steinberg_Vst_ProcessModes_kOffline
+	}
+	var size C.Steinberg_int32 = C.Steinberg_Vst_SymbolicSampleSizes_kSample32
+	if unsafe.Sizeof(T(0)) == 8 {
+		size = C.Steinberg_Vst_SymbolicSampleSizes_kSample64
+	}
 	var native *C.HostedChanges
 	if changes != nil {
 		native = changes.native
 	}
-	var rightIn, rightOut *C.float
+	var rightIn, rightOut unsafe.Pointer
 	if len(input) == 2 {
-		rightIn, rightOut = (*C.float)(&input[1][0]), (*C.float)(&output[1][0])
+		rightIn, rightOut = unsafe.Pointer(&input[1][0]), unsafe.Pointer(&output[1][0])
 	}
-	rendered := C.process_hosted_float32(
+	rendered := C.process_hosted_audio(
 		(*C.struct_Steinberg_Vst_IAudioProcessor)(processor), C.Steinberg_int32(frames), C.Steinberg_int32(len(input)),
-		(*C.float)(&input[0][0]), rightIn, (*C.float)(&output[0][0]), rightOut, native,
+		unsafe.Pointer(&input[0][0]), rightIn, unsafe.Pointer(&output[0][0]), rightOut, native, mode, size,
 	)
 	return uint64(rendered.silence), int32(rendered.status)
 }
