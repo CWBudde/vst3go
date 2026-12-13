@@ -34,4 +34,3 @@ static int valid_rect(struct Steinberg_ViewRect *rect) {
     return w > 0 && w <= 32767 && h > 0 && h <= 32767;
 }
 static Steinberg_Vst_IComponentHandlerVtbl handler_vt = {query_handler,borrow,borrow,gesture,perform,gesture,restart};
-
