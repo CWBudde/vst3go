@@ -171,7 +171,13 @@ static int pump_editor(Editor *e) {
                 XSetInputFocus(e->display,e->window,RevertToParent,CurrentTime);
         }
         if (ev.type == DestroyNotify) { e->window = 0; return 0; }
-        if (ev.type == FocusIn || ev.type == FocusOut) v->lpVtbl->onFocus(v,ev.type == FocusIn);
+        // A grab, a change in implicit pointer focus, or a transfer to the
+        // embedded control is not a departure from the editor. Forwarding
+        // those events as focus loss cancels a drag already in progress.
+        if ((ev.type == FocusIn || ev.type == FocusOut) &&
+            ev.xfocus.mode == NotifyNormal && ev.xfocus.detail != NotifyPointer &&
+            ev.xfocus.detail != NotifyInferior)
+            v->lpVtbl->onFocus(v,ev.type == FocusIn);
         if (ev.type == ConfigureNotify && (ev.xconfigure.width != e->width || ev.xconfigure.height != e->height)) {
             struct Steinberg_ViewRect rect = {0,0,ev.xconfigure.width,ev.xconfigure.height};
             if (e->resizable && !v->lpVtbl->checkSizeConstraint(v,&rect) && valid_rect(&rect)
