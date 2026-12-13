@@ -24,6 +24,7 @@ type VST3Child struct {
 	componentConnected    bool
 	controllerConnected   bool
 	audio                 childAudio
+	editor                interface{ Close() error }
 }
 
 // NewChild creates an independent instance of the selected audio class.
@@ -135,6 +136,9 @@ func (c *VST3Child) Close() error {
 
 func (c *VST3Child) close() error {
 	var failures []error
+	if c.editor != nil {
+		failures = append(failures, c.editor.Close())
+	}
 	if err := c.StopAudio(); err != nil {
 		failures = append(failures, err)
 		if c.audio.processing && c.audio.active {
